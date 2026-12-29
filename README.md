@@ -101,3 +101,19 @@ Botão **Importar (Google/Samsung/outros)** aceita:
 ## Compilar
 `./build.sh` (JDK 17 + Android SDK 34) ou GitHub Actions em
 `.github/workflows/build-apk.yml`. Também há projeto Gradle equivalente.
+
+## Para vários usuários
+- Cada pessoa instala o APK, cria a própria conta (Google ou e-mail) e o
+  próprio cofre no aparelho dela. Não há servidor central nem conta
+  compartilhada: senhas nunca passam por terceiros.
+- Backup de cada usuário vai criptografado para o Google Drive dele.
+- Entrar com Google: enquanto o consentimento estiver em Testing, só
+  usuários de teste cadastrados entram; o caminho para abrir a todos está
+  em `docs/google-publicar-verificar.md`. E-mail + digital funciona já.
+- Compartilhar senhas com o baal (assistente) é em lote, com aprovação
+  única do dono, arquivo criptografado + código por canais separados.
+- Releases: tags `v*` geram APK anexado na release pelo workflow
+  (`.github/workflows/build-apk.yml`; cópia em `docs/build-apk.workflow.yml`
+  porque a integração usada para publicar não tem permissão de workflow —
+  se o arquivo não estiver no repo, criar pela interface web do GitHub
+  colando o conteúdo da cópia).
