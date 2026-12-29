@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Compila o APK sem Gradle: aapt2 + javac + d8 + zipalign + apksigner.
+# Requer JDK 17 e Android SDK com platforms;android-34 e build-tools;34.0.0
+# (ANDROID_HOME ou ~/workspace/.tools/android-sdk, JAVA_HOME ou .tools/jdk-17*).
+set -euo pipefail
+cd "$(dirname "$0")"
+export JAVA_HOME="${JAVA_HOME:-$(echo ~/workspace/.tools/jdk-17*)}"
+export PATH="$JAVA_HOME/bin:$PATH"
+SDK="${ANDROID_HOME:-$HOME/workspace/.tools/android-sdk}"
+BT="$SDK/build-tools/34.0.0"
+AJAR="$SDK/platforms/android-34/android.jar"
+OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
+
+"$BT/aapt2" compile --dir app/src/main/res -o "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$AJAR" \
+  --manifest app/src/main/AndroidManifest.xml \
+  -A app/src/main/assets \
+  --java "$OUT/gen" \
+  --min-sdk-version 28 --target-sdk-version 34 \
+  "$OUT/res.zip"
+
+find app/src/main/java "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
+javac -encoding UTF-8 -source 17 -target 17 -cp "$AJAR" -d "$OUT/classes" @"$OUT/sources.txt"
+"$BT/d8" --lib "$AJAR" --min-api 28 --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+
+cd "$OUT"
+cp base.apk unsigned.apk
+zip -q unsigned.apk -j dex/classes.dex
+"$BT/zipalign" -f 4 unsigned.apk aligned.apk
+cd ..
+if [ ! -f debug.keystore ]; then
+  keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=baal vault,C=BR" >/dev/null 2>&1
+fi
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+  --out baal-vault.apk "$OUT/aligned.apk"
+"$BT/apksigner" verify --print-certs baal-vault.apk | head -3
+ls -lh baal-vault.apk

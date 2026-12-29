@@ -1,0 +1,24 @@
+# Build outputs
+build/
+.gradle/
+app/build/
+*.apk
+*.aab
+*.idsig
+
+# Signing keys — never commit
+*.keystore
+*.jks
+keystore.properties
+local.properties
+
+# Vault data / exports — never commit
+*.spass
+baal-vault-backup*.json
+*-passwords*.csv
+google-passwords*.csv
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store

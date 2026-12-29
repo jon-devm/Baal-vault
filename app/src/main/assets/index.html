@@ -1,0 +1,406 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>baal vault</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0b0f;color:#f5f5f7}
+main{max-width:560px;margin:0 auto;padding:22px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-weight:800;font-size:22px}.logo span{color:#ff4d6d}
+.badge{font-size:12px;background:#1c2b1c;color:#7ee787;padding:5px 10px;border-radius:20px}
+input{width:100%;background:#1c1c22;border:1px solid #2a2a33;border-radius:12px;padding:13px;color:#fff;font-size:15px;margin-bottom:10px}
+button,.btn{background:#26262e;color:#fff;border:0;border-radius:12px;padding:13px 14px;font-weight:600;cursor:pointer;text-align:center;font-size:14px}
+.primary{background:linear-gradient(135deg,#ff4d6d,#7c3aed)}
+#lock button{width:100%;margin-bottom:10px;padding:15px 14px;font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;background:#1c1c22;border-radius:14px;padding:11px;margin-bottom:8px}
+.item button{padding:8px 9px;background:#26262e}
+.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#26262e;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ff7ab6}
+.meta{flex:1;min-width:0}.meta b,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:#9a9aa5}.dots{color:#9a9aa5}
+.muted{color:#9a9aa5}.small{font-size:12px;line-height:1.5}
+input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:#ff4d6d}
+#form{margin-top:14px;background:#15151b;border-radius:16px;padding:14px}
+</style></head><body>
+<main>
+<header><span class="logo">baal vault<span>.</span></span><span class="badge">🔒 criptografado</span></header>
+<section id="lock">
+<div id="accountCard" style="text-align:center;padding:8px 0 4px">
+<div id="accountAvatar" class="avatar" style="width:64px;height:64px;flex:none;border-radius:20px;font-size:26px;margin:0 auto 10px;display:flex">b</div>
+<b id="accountName" style="font-size:17px">Sua conta</b>
+<p id="accountHint" class="muted small" style="margin:4px 0 14px">Entre com Google ou e-mail. No aparelho, quem desbloqueia é sua digital.</p>
+</div>
+<button id="bioUnlock" class="primary" hidden>👆 Desbloquear com digital</button>
+<button id="googleSignIn" style="background:#fff;color:#1f1f1f">Entrar com Google</button>
+<div style="display:flex;align-items:center;gap:10px;margin:6px 0 12px"><span style="flex:1;height:1px;background:#2a2a33"></span><span class="muted small">ou com e-mail</span><span style="flex:1;height:1px;background:#2a2a33"></span></div>
+<input id="accountEmail" type="email" autocomplete="email" placeholder="Seu e-mail">
+<button id="emailContinue">Continuar com e-mail</button>
+<button id="otherWay" style="background:none;color:#9a9aa5;font-weight:500">Outra forma de entrar (recuperação)</button>
+<div id="legacy" hidden>
+<p class="muted small">Recuperação: senha-mestra, código deste aparelho ou chave de acesso. A criptografia do cofre continua a mesma por baixo.</p>
+<input id="master" type="password" autocomplete="current-password" placeholder="Senha-mestra (recuperação)">
+<input id="accessCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de acesso (desbloqueio rápido neste aparelho)">
+<input id="accessKey" type="text" autocomplete="off" placeholder="Chave de acesso (recuperação, formato XXXX-XXXX-…)">
+<button id="unlock" class="primary">Desbloquear</button>
+<button id="create">Criar cofre novo</button>
+</div>
+</section>
+<section id="app" hidden>
+<input id="search" placeholder="Buscar site ou usuário…">
+<div id="list"></div>
+<div class="row"><label class="btn primary">Importar (Google/Samsung/outros)<input id="importFile" type="file" accept=".csv,.json,.spass,.txt,text/csv,application/json,text/plain" hidden></label>
+<button id="newBtn">+ Nova senha</button></div>
+<div class="row"><button id="selectAll">Selecionar todos</button>
+<button id="shareBatch" class="primary">Compartilhar lote selecionado</button></div>
+<div class="row"><button id="exportBtn">Exportar cofre criptografado</button>
+<label class="btn">Abrir arquivo<input id="openFile" type="file" accept=".json,application/json" hidden></label>
+<button id="lockBtn">Bloquear</button></div>
+<div class="row"><button id="setCode">Definir código de acesso</button><button id="newAccessKey">Nova chave de acesso</button></div>
+<div class="row"><button id="connectDrive" class="primary">Conectar Drive (backup automático)</button><button id="backupDrive">Backup agora no Drive</button></div>
+<p id="driveStatus" class="muted small"></p>
+<div class="row"><button id="disconnectDrive">Desconectar Drive</button><button id="setMaster">Senha-mestra (recuperação)</button><button id="auditBtn">Auditoria</button></div>
+<div class="row"><button id="enrollBio" class="primary">Ativar biometria</button><button id="importPending">Importar salvos do autofill</button></div>
+<div class="row"><button id="setDefault" class="primary">Definir como gerenciador padrão</button><button id="googleImport">Importar do Google</button></div>
+<p class="muted small">Google: o Android não permite ler as senhas do Google Password Manager por login/API, nem exportar passkeys (chaves de acesso ficam presas à conta/aparelho). O caminho oficial é exportar o CSV em passwords.google.com e importar aqui; depois apague o CSV.</p>
+<p id="audit" class="muted small"></p>
+<form id="form" hidden onsubmit="return false">
+<input id="f-name" placeholder="Nome/site"><input id="f-url" placeholder="URL">
+<input id="f-username" placeholder="Usuário/e-mail">
+<div class="row"><input id="f-password" placeholder="Senha"><button id="gen" type="button">Gerar</button></div>
+<input id="f-note" placeholder="Nota (opcional)">
+<div class="row"><button id="saveItem" class="primary" type="button">Salvar</button><button id="cancel" type="button">Cancelar</button></div>
+</form>
+<p class="muted small">Compartilhar com o baal em lote: marque os itens, aprove uma única vez e gere um arquivo criptografado + código único. Entregue arquivo e código por canais separados. Nunca cole senha no chat.</p>
+</section></main><script>'use strict';
+const ITER=600000;
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(password,salt){
+ const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptJSON(obj,password){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveKey(password,salt);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));
+ return {format:'baal-vault',version:1,kdf:'PBKDF2-SHA256',iterations:ITER,salt:b64(salt),iv:b64(iv),ciphertext:b64(ct)};
+}
+async function decryptJSON(vault,password){
+ if(vault.format!=='baal-vault') throw new Error('Arquivo inválido');
+ const key=await deriveKey(password,unb64(vault.salt));
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(vault.iv)},key,unb64(vault.ciphertext));
+ return JSON.parse(dec.decode(pt));
+}
+
+/* v2: chave do cofre separada, enrolada por senha-mestra, chave de acesso e código local */
+function randomKeyBytes(){return crypto.getRandomValues(new Uint8Array(32))}
+function toB32(bytes){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=A[(val>>>(bits-5))&31];bits-=5}}if(bits>0)out+=A[(val<<(5-bits))&31];return out.match(/.{1,4}/g).join('-')}
+function fromB32(str){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0,out=[];for(const c of str.toUpperCase().replace(/[^A-Z2-7]/g,'')){val=(val<<5)|A.indexOf(c);bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}}return new Uint8Array(out)}
+async function wrapKey(vaultKeyBytes,secret){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const k=await deriveKey(secret,salt);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,vaultKeyBytes);
+ return {salt:b64(salt),iv:b64(iv),wrapped:b64(ct)};
+}
+async function unwrapKey(wrap,secret){
+ const k=await deriveKey(secret,unb64(wrap.salt));
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(wrap.iv)},k,unb64(wrap.wrapped)));
+}
+async function encryptWithVaultKey(obj,vaultKeyBytes){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await crypto.subtle.importKey('raw',vaultKeyBytes,'AES-GCM',false,['encrypt','decrypt']);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));
+ return {iv:b64(iv),ciphertext:b64(ct)};
+}
+async function decryptWithVaultKey(part,vaultKeyBytes){
+ const key=await crypto.subtle.importKey('raw',vaultKeyBytes,'AES-GCM',false,['encrypt','decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(part.iv)},key,unb64(part.ciphertext));
+ return JSON.parse(dec.decode(pt));
+}
+async function createVaultV2(obj,master){
+ const vk=randomKeyBytes();
+ const accessKeyBytes=randomKeyBytes();
+ const accessKey=toB32(accessKeyBytes);
+ const data=await encryptWithVaultKey(obj,vk);
+ const vault={format:'baal-vault',version:2,kdf:'PBKDF2-SHA256',iterations:ITER,
+  wraps:{master:await wrapKey(vk,master),accessKey:await wrapKey(vk,b64(accessKeyBytes))},
+  ...data,updatedAt:new Date().toISOString()};
+ return {vault,vaultKeyBytes:vk,accessKey};
+}
+async function openVaultV2(vault,secret,kind){
+ if(vault.version!==2) throw new Error('Não é v2');
+ const wrap=vault.wraps[kind]; if(!wrap) throw new Error('Método não configurado');
+ const normalized=kind==='accessKey'?b64(fromB32(secret)):secret;
+ const vk=await unwrapKey(wrap,normalized);
+ return {data:await decryptWithVaultKey(vault,vk),vaultKeyBytes:vk};
+}
+async function resealVaultV2(vault,obj,vaultKeyBytes){
+ const data=await encryptWithVaultKey(obj,vaultKeyBytes);
+ return {...vault,...data,updatedAt:new Date().toISOString()};
+}
+function auditItems(items){
+ const seen=new Map();let weak=0,reused=0,old=0;
+ for(const i of items){if((i.password||'').length<12)weak++;seen.set(i.password,(seen.get(i.password)||0)+1)}
+ for(const i of items)if(seen.get(i.password)>1)reused++;
+ return {total:items.length,weak,reused};
+}
+function backupDue(lastISO,now=new Date()){if(!lastISO)return true;return now-new Date(lastISO)>=24*3600*1000}
+
+function parseCSV(text){
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+  else if(c==='"')q=true;
+  else if(c===','){row.push(cell);cell=''}
+  else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}
+  else cell+=c}
+ if(cell||row.length){row.push(cell.replace(/\r$/,''));rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()));
+}
+function importCSV(text){
+ const rows=parseCSV(text); if(!rows.length)return[];
+ const head=rows[0].map(h=>h.trim().toLowerCase());
+ const idx=n=>head.indexOf(n);
+ const hasHeader=head.includes('password')||head.includes('username');
+ const data=hasHeader?rows.slice(1):rows;
+ return data.map(r=>({
+  id:crypto.randomUUID(),
+  name:(hasHeader?r[idx('name')]||r[idx('title')]||r[idx('url')]:r[0])||'Sem nome',
+  url:(hasHeader?r[idx('url')]||r[idx('website')]||'':r[1]||''),
+  username:(hasHeader?r[idx('username')]||r[idx('login')]||r[idx('email')]||'':r[2]||''),
+  password:(hasHeader?r[idx('password')]||'':r[3]||''),
+  note:(hasHeader?r[idx('note')]||r[idx('notes')]||'':r[4]||'')
+ })).filter(x=>x.password||x.username);
+}
+function generatePassword(len=20){
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*-_=+';
+ const a=crypto.getRandomValues(new Uint32Array(len));
+ return [...a].map(x=>chars[x%chars.length]).join('');
+}
+if(typeof module!=='undefined') module.exports={encryptJSON,decryptJSON,parseCSV,importCSV,generatePassword,createVaultV2,openVaultV2,resealVaultV2,wrapKey,unwrapKey,toB32,fromB32,auditItems,backupDue};
+
+
+/* Importadores: Samsung Pass .spass, Bitwarden/Proton/Dashlane JSON,
+   2FAS/Aegis (TOTP), otpauth:// e CSV genérico (Google/Edge/Microsoft/LastPass/1Password).
+   Limites reais: Microsoft Authenticator não exporta códigos TOTP nem passkeys;
+   senhas dele migraram para o Microsoft Edge (exportar CSV no Edge desktop).
+   Google/Samsung/Microsoft passkeys não são exportáveis pela plataforma. */
+async function importSpass(text,password){
+ const raw=unb64(text.replace(/\s/g,''));
+ const salt=raw.slice(0,20),iv=raw.slice(20,36),ct=raw.slice(36);
+ const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:70000,hash:'SHA-256'},base,{name:'AES-CBC',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-CBC',iv},key,ct);
+ const plain=dec.decode(pt);
+ const sections=plain.split('next_table');
+ const flags=(sections[0].split('\n')[1]||'').split(';').map(x=>x.trim()==='true');
+ let idx=1;const out=[];
+ const decField=s=>{if(!s||s==='&&&NULL&&&')return'';try{return dec.decode(unb64(s))}catch(e){return s}};
+ for(let m=0;m<4;m++){
+  if(!flags[m])continue;
+  const lines=sections[idx++].trim().split('\n').filter(Boolean);
+  if(lines.length<2)continue;
+  const head=lines[0].split(';').map(h=>h.trim().toUpperCase());
+  const col=n=>head.indexOf(n);
+  for(const line of lines.slice(1)){
+   const f=line.split(';').map(decField);
+   if(m===0){ // senhas
+    const url=f[col('ORIGIN_URL')]||f[col('HOST_URL')]||'';
+    const otp=f[col('OTP')]||'';
+    out.push({id:crypto.randomUUID(),name:f[col('TITLE')]||url||'Samsung Pass',url,
+     username:f[col('USERNAME_VALUE')]||'',password:f[col('PASSWORD_VALUE')]||'',
+     note:[f[col('CREDENTIAL_MEMO')]||'',otp?('TOTP: '+otp):''].filter(Boolean).join(' ')});
+   }else if(m===3){ // notas seguras
+    out.push({id:crypto.randomUUID(),name:f[1]||f[0]||'Nota Samsung',url:'',username:'',
+     password:'',note:f.slice(1).join(' ')});
+   }
+  }
+ }
+ return out.filter(x=>x.password||x.username||x.note);
+}
+function importJSONUniversal(text){
+ const j=JSON.parse(text);const out=[];
+ const push=(name,url,username,password,note)=>out.push({id:crypto.randomUUID(),
+  name:name||url||'Sem nome',url:url||'',username:username||'',password:password||'',note:note||''});
+ if(Array.isArray(j.items)){ // Bitwarden
+  for(const it of j.items){if(it.login)push(it.name,(it.login.uris||[])[0]?.uri,it.login.username,it.login.password,
+   [it.notes||'',it.login.totp?('TOTP: '+it.login.totp):''].filter(Boolean).join(' '));
+   else if(it.notes)push(it.name,'','','',it.notes)}
+ }else if(j.vaults||j.items?.[0]?.content){ // Proton Pass (aprox.)
+  const items=j.items||Object.values(j.vaults||{}).flatMap(v=>v.items||[]);
+  for(const it of items){const c=it.content||it;push(c.name||c.title,(c.urls||[])[0]||c.url,c.username||c.email,c.password,c.note)}
+ }else if(Array.isArray(j.services)){ // 2FAS
+  for(const s of j.services)push(s.name,'',s.otp?.account||'','',
+   'TOTP: otpauth://totp/'+encodeURIComponent(s.name)+'?secret='+(s.secret||'')+'&issuer='+encodeURIComponent(s.otp?.issuer||s.name));
+ }else if(j.db&&Array.isArray(j.db.entries)){ // Aegis (vault sem senha)
+  for(const e of j.db.entries)push(e.name,'',e.info?.account||'','',
+   'TOTP: otpauth://totp/'+encodeURIComponent(e.name)+'?secret='+(e.info?.secret||'')+'&issuer='+encodeURIComponent(e.issuer||''));
+ }else if(Array.isArray(j)){ // Dashlane/genérico
+  for(const it of j)push(it.title||it.name,it.url||it.domain,it.login||it.username||it.email,it.password,it.note||it.notes);
+ }
+ return out.filter(x=>x.password||x.username||x.note);
+}
+function importOtpAuth(text){
+ return text.split('\n').map(l=>l.trim()).filter(l=>l.startsWith('otpauth://')).map(l=>{
+  let name='TOTP';try{name=decodeURIComponent(new URL(l).pathname.slice(1))}catch(e){}
+  return{id:crypto.randomUUID(),name,url:'',username:'',password:'',note:'TOTP: '+l}});
+}
+async function importUniversal(file){
+ const text=await file.text();
+ const name=(file.name||'').toLowerCase();
+ if(name.endsWith('.spass')){
+  const pw=prompt('Senha de exportação do Samsung Pass (a que você definiu ao exportar):');
+  if(!pw)throw new Error('cancelado');
+  return importSpass(text,pw);
+ }
+ if(name.endsWith('.json')||text.trim().startsWith('{')||text.trim().startsWith('[')){
+  try{const r=importJSONUniversal(text);if(r.length)return r}catch(e){}
+ }
+ if(text.includes('otpauth://')){const r=importOtpAuth(text);if(r.length)return r}
+ return importCSV(text);
+}
+
+/* UI */
+if(typeof document!=='undefined'){
+ let master='',items=[],editing=null,vaultKeyBytes=null,vaultObj=null,lastActivity=Date.now();
+ const $=id=>document.getElementById(id);
+ const native=()=>window.AndroidVault||null;
+ function driveInfo(){try{return native()?JSON.parse(AndroidVault.driveStatus()):null}catch(e){return null}}
+ function savedAccount(){const d=driveInfo();if(d&&d.account)return{email:d.account,provider:d.provider||'email'};try{return JSON.parse(localStorage.getItem('baal-account')||'null')}catch(e){return null}}
+ function saveAccount(email,provider){localStorage.setItem('baal-account',JSON.stringify({email,provider}));if(native())AndroidVault.setAccount(email,provider);paintAccount()}
+ function paintAccount(){const a=savedAccount();const d=driveInfo();
+  if(a&&a.email){$('accountName').textContent=a.email;$('accountAvatar').textContent=a.email[0].toUpperCase();
+   $('accountHint').textContent=(a.provider==='google'?'Conta Google conectada. ':'Conta neste aparelho. ')+'Toque na digital para desbloquear.';
+   $('accountEmail').value=a.email}
+  const hasVault=!!localStorage.getItem('baal-vault');
+  $('bioUnlock').hidden=!(hasVault&&d&&d.biometric)}
+ window.refreshDriveStatus=function(){const d=driveInfo();paintAccount();const el=$('driveStatus');if(!el)return;
+  if(!d){el.textContent='Backup automático no Drive: disponível no app Android.';return}
+  el.textContent=d.connected?('✅ Drive conectado'+(d.mode==='oauth'?' pela conta Google':' (pasta escolhida)')+'. Backup automático diário ativo'+(d.lastBackup?'. Último: '+d.lastBackup:'')+(d.error?'. Último erro: '+d.error:''))
+   :'Drive não conectado: toque em Conectar Drive e escolha a pasta do cofre no seu Google Drive uma única vez.'};
+ window.onBiometricKey=async b64key=>{try{const raw=localStorage.getItem('baal-vault');if(!raw){alert('Nenhum cofre neste aparelho ainda.');return}
+  vaultObj=JSON.parse(raw);vaultKeyBytes=unb64(b64key);
+  items=(await decryptWithVaultKey(vaultObj,vaultKeyBytes)).items||[];
+  $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus()}catch(e){alert('Digital não abriu este cofre. Use outra forma de entrar e reative a biometria.')}};
+ window.onGoogleAccount=async email=>{if(!email)return;saveAccount(email,'google');refreshDriveStatus();
+  if(!localStorage.getItem('baal-vault')){await createAccountVault()}
+  else{const d=driveInfo();if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
+   else{$('legacy').hidden=false;alert('Conta Google conectada: '+email+'. Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho.')}}};
+ async function createAccountVault(){items=[];vaultObj=null;master=generatePassword(32);await saveLocal();
+  $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus();
+  if(native()){alert('Cofre criado para sua conta. Agora confirme sua digital para desbloquear nas próximas vezes.');AndroidVault.enrollBiometric(b64(vaultKeyBytes))}}
+ const saveLocal=async()=>{if(vaultObj&&vaultKeyBytes){vaultObj=await resealVaultV2(vaultObj,{items},vaultKeyBytes)}else{const r=await createVaultV2({items},master);vaultObj=r.vault;vaultKeyBytes=r.vaultKeyBytes;prompt('CHAVE DE ACESSO (guarde fora do aparelho, mostrada uma vez):',r.accessKey)}localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(window.AndroidVault)AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');maybeDailyBackup()};
+ const maybeDailyBackup=()=>{const d=driveInfo();if(d&&d.connected)return;if(native())return;const last=localStorage.getItem('baal-vault-last-backup');if(backupDue(last)&&confirm('Backup diário: baixar agora o cofre criptografado para guardar no Drive?')){download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString())}};
+ const download=(name,text)=>{if(window.AndroidVault){AndroidVault.saveFile(name,text)}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}};
+ function render(){
+  const q=$('search').value.toLowerCase();
+  $('list').innerHTML=items.filter(i=>(i.name+i.url+i.username).toLowerCase().includes(q)).map(i=>`
+   <div class="item"><input type="checkbox" class="sel" value="${i.id}" aria-label="Selecionar ${escapeHtml(i.name)}"><span class="avatar">${(i.name[0]||'?').toUpperCase()}</span>
+   <span class="meta"><b>${escapeHtml(i.name)}</b><small>${escapeHtml(i.username)}</small></span>
+   <span class="dots">••••••••</span>
+   <button data-act="show" data-id="${i.id}" title="Mostrar">👁️</button>
+   <button data-act="copy" data-id="${i.id}" title="Copiar senha">⧉</button>
+   <button data-act="edit" data-id="${i.id}" title="Editar">✎</button>
+   <button data-act="del" data-id="${i.id}" title="Excluir">🗑</button></div>`).join('')||'<p class="muted">Nenhum item.</p>';
+ }
+ const escapeHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function unlock(create){
+  master=$('master').value;
+  const code=($('accessCode')||{}).value||'';
+  const akey=($('accessKey')||{}).value||'';
+  try{
+   const raw=localStorage.getItem('baal-vault');
+   if(raw&&!create){
+    const parsed=JSON.parse(raw);
+    if(parsed.version===2){
+     vaultObj=parsed;
+     if(akey){const r=await openVaultV2(parsed,akey,'accessKey');items=r.data.items||[];vaultKeyBytes=r.vaultKeyBytes}
+     else if(code&&parsed.wraps.code){const pepper=localStorage.getItem('baal-vault-pepper')||'';const r=await openVaultV2(parsed,code+pepper,'code');items=r.data.items||[];vaultKeyBytes=r.vaultKeyBytes;localStorage.setItem('baal-vault-code-tries','0')}
+     else{if(master.length<10){alert('Senha-mestra: mínimo 10 caracteres.');return}const r=await openVaultV2(parsed,master,'master');items=r.data.items||[];vaultKeyBytes=r.vaultKeyBytes}
+    }else{ // v1 migra para v2
+     if(master.length<10){alert('Senha-mestra: mínimo 10 caracteres.');return}
+     items=(await decryptJSON(parsed,master)).items||[];vaultObj=null;await saveLocal();
+    }
+   }else{
+    if(master.length<10){alert('Senha-mestra: mínimo 10 caracteres.');return}
+    items=[];vaultObj=null;await saveLocal();
+   }
+   $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus();
+   const d=driveInfo();if(native()&&vaultKeyBytes&&!(d&&d.biometric)){
+    if(confirm('Ativar desbloqueio por digital para entrar pela sua conta?'))AndroidVault.enrollBiometric(b64(vaultKeyBytes))}
+  }catch(e){
+   if(code){const t=+(localStorage.getItem('baal-vault-code-tries')||0)+1;localStorage.setItem('baal-vault-code-tries',String(t));if(t>=5&&vaultObj){delete vaultObj.wraps.code;localStorage.setItem('baal-vault',JSON.stringify(vaultObj));alert('Código de acesso desativado após 5 tentativas. Use senha-mestra ou chave de acesso.');return}}
+   alert('Credencial incorreta ou cofre inválido.');
+  }
+ }
+ function showAudit(){const a=auditItems(items);const el=$('audit');if(el)el.textContent='Auditoria: '+a.total+' itens · '+a.weak+' senha(s) curta(s) · '+a.reused+' reutilizada(s).'}
+ $('unlock').onclick=()=>unlock(false);
+ $('create').onclick=()=>{if(localStorage.getItem('baal-vault')&&!confirm('Já existe cofre local. Criar novo apaga o local. Continuar?'))return;unlock(true)};
+ $('lockBtn').onclick=()=>location.reload();
+ $('search').oninput=render;
+ $('gen').onclick=()=>{$('f-password').value=generatePassword(20)};
+ $('newBtn').onclick=()=>{editing=null;['name','url','username','password','note'].forEach(f=>$('f-'+f).value='');$('form').hidden=false};
+ $('cancel').onclick=()=>$('form').hidden=true;
+ $('saveItem').onclick=async()=>{
+  const it={id:editing||crypto.randomUUID(),name:$('f-name').value.trim(),url:$('f-url').value.trim(),username:$('f-username').value.trim(),password:$('f-password').value,note:$('f-note').value};
+  if(!it.name||!it.password){alert('Nome e senha são obrigatórios.');return}
+  items=editing?items.map(x=>x.id===editing?it:x):[...items,it];
+  await saveLocal();$('form').hidden=true;render();
+ };
+ $('list').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const it=items.find(x=>x.id===b.dataset.id);if(!it)return;
+  if(b.dataset.act==='show')alert(it.name+'\nUsuário: '+it.username+'\nSenha: '+it.password);
+  if(b.dataset.act==='copy'){await (window.AndroidVault?AndroidVault.copyText(it.password):navigator.clipboard.writeText(it.password));alert('Senha copiada. Será limpa da área de transferência em 30s.');setTimeout(()=>{if(window.AndroidVault)AndroidVault.copyText('');else navigator.clipboard.writeText('').catch(()=>{})},30000)}
+  if(b.dataset.act==='del'&&confirm('Excluir '+it.name+'?')){items=items.filter(x=>x.id!==it.id);await saveLocal();render()}
+  if(b.dataset.act==='edit'){editing=it.id;['name','url','username','password','note'].forEach(f=>$('f-'+f).value=it[f]||'');$('form').hidden=false}
+ };
+ $('importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const imported=await importUniversal(f);
+  if(!confirm('Importar '+imported.length+' itens? O CSV original continua em texto aberto: apague-o depois.'))return;
+  items=[...items,...imported];await saveLocal();render();alert(imported.length+' itens importados e criptografados.');
+ };
+ $('selectAll').onclick=()=>{const boxes=[...document.querySelectorAll('.sel')];const target=boxes.some(b=>!b.checked);boxes.forEach(b=>b.checked=target)};
+ $('shareBatch').onclick=async()=>{
+  const ids=new Set([...document.querySelectorAll('.sel:checked')].map(b=>b.value));
+  const selected=items.filter(i=>ids.has(i.id));
+  if(!selected.length){alert('Selecione ao menos um item para o lote.');return}
+  if(!confirm('Aprovar compartilhamento em lote de '+selected.length+' item(ns)? Será gerado UM arquivo criptografado e UM código único mostrado uma vez.'))return;
+  const code=generatePassword(24);
+  const packet=await encryptJSON({sharedItems:selected,sharedAt:new Date().toISOString()},code);
+  download('baal-share-lote-'+selected.length+'-itens.json',JSON.stringify(packet,null,2));
+  prompt('Código único deste lote. Entregue por canal separado do arquivo:',code);
+ };
+ $('exportBtn').onclick=async()=>{await saveLocal();download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString())};
+ $('openFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=await decryptJSON(JSON.parse(await f.text()),master);items=data.items||data.sharedItems||(data.sharedItem?[data.sharedItem]:[]);await saveLocal();render();alert('Arquivo aberto e salvo no cofre local.')}
+  catch(err){alert('Não abriu: senha-mestra/código não confere com este arquivo.')}
+ };
+
+ const wire=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+ wire('setCode',async()=>{const code=prompt('Código de acesso numérico (6 a 8 dígitos), só para desbloqueio rápido neste aparelho:');if(!code)return;if(!/^\d{6,8}$/.test(code)){alert('Use 6 a 8 dígitos.');return}let pepper=localStorage.getItem('baal-vault-pepper');if(!pepper){pepper=b64(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem('baal-vault-pepper',pepper)}vaultObj.wraps.code=await wrapKey(vaultKeyBytes,code+pepper);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));alert('Código de acesso ativado neste aparelho. Desativa após 5 tentativas erradas.')});
+ wire('newAccessKey',async()=>{if(!confirm('Gerar nova chave de acesso? A anterior deixa de funcionar.'))return;const bytes=randomKeyBytes();vaultObj.wraps.accessKey=await wrapKey(vaultKeyBytes,b64(bytes));localStorage.setItem('baal-vault',JSON.stringify(vaultObj));prompt('NOVA CHAVE DE ACESSO (guarde fora do aparelho):',toB32(bytes))});
+ wire('backupDrive',async()=>{await saveLocal();if(native()){AndroidVault.backupDriveNow();return}download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString());alert('Backup criptografado baixado. Suba o arquivo para a pasta do cofre no seu Drive. Com o Drive conectado, o backup é automático todo dia e após mudanças.')});
+ wire('auditBtn',showAudit);
+wire('enrollBio',()=>{if(!vaultKeyBytes){alert('Desbloqueie o cofre primeiro.');return}if(window.AndroidVault)AndroidVault.enrollBiometric(b64(vaultKeyBytes));else alert('Disponível no app Android.')});
+wire('importPending',async()=>{if(!window.AndroidVault){alert('Disponível no app Android.');return}const raw=AndroidVault.getPendingSaves();const list=JSON.parse(raw||'[]');if(!list.length){alert('Nada pendente do autofill.');return}if(!confirm('Importar '+list.length+' credencial(is) salva(s) pelo autofill?'))return;items=[...items,...list.map(x=>({id:crypto.randomUUID(),...x,note:''}))];await saveLocal();AndroidVault.clearPendingSaves();render();alert(list.length+' importado(s).')});wire('setDefault',()=>{if(window.AndroidVault)AndroidVault.requestAutofillDefault();else alert('Disponível no app Android.')});wire('googleImport',()=>{if(window.AndroidVault)AndroidVault.openGoogleExport();else window.open('https://passwords.google.com/options','_blank')});
+ wire('bioUnlock',()=>{if(native())AndroidVault.biometricUnlock();else alert('Digital disponível no app Android.')});
+ wire('googleSignIn',()=>{if(native())AndroidVault.signInGoogle();else alert('Entrada com Google disponível no app Android.')});
+ wire('emailContinue',async()=>{const email=$('accountEmail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('Digite um e-mail válido.');return}
+  const a=savedAccount();
+  if(a&&a.email&&a.email!==email&&localStorage.getItem('baal-vault')&&!confirm('Este aparelho tem o cofre de '+a.email+'. Continuar como '+email+' mesmo assim?'))return;
+  saveAccount(email,'email');
+  if(!localStorage.getItem('baal-vault')){await createAccountVault();return}
+  const d=driveInfo();
+  if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
+  else{$('legacy').hidden=false;alert('Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho. Depois a entrada é conta + digital.')}});
+ wire('otherWay',()=>{$('legacy').hidden=!$('legacy').hidden});
+ wire('connectDrive',()=>{if(native())AndroidVault.connectDrive();else alert('Disponível no app Android.')});
+ wire('disconnectDrive',()=>{if(!confirm('Desconectar o backup automático do Drive? O arquivo já enviado continua lá.'))return;if(native())AndroidVault.disconnectDrive();setTimeout(refreshDriveStatus,300)});
+ wire('setMaster',async()=>{const m=prompt('Nova senha-mestra de recuperação (mín. 10 caracteres). Ela não é a tela de entrada, é o plano B se a digital falhar:');if(!m)return;if(m.length<10){alert('Mínimo 10 caracteres.');return}vaultObj.wraps.master=await wrapKey(vaultKeyBytes,m);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(native())AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');alert('Senha-mestra de recuperação atualizada.')});
+ paintAccount();refreshDriveStatus();
+ ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
+ setInterval(()=>{if(!$('app').hidden&&Date.now()-lastActivity>5*60*1000)location.reload()},30000);
+}
+</script></body></html>
