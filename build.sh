@@ -31,6 +31,7 @@ cd ..
 # Assinatura de release via Secrets do GitHub Actions (nunca no repo):
 # RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
 if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+  echo "Assinatura: release via Secrets"
   echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$OUT/release.keystore"
   "$BT/apksigner" sign --ks "$OUT/release.keystore" \
     --ks-pass "pass:${RELEASE_KEYSTORE_PASSWORD:?}" \
@@ -39,6 +40,8 @@ if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ]; then
     --out baal-vault.apk "$OUT/aligned.apk"
   rm -f "$OUT/release.keystore"
 else
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then echo "ERRO: Secrets de assinatura ausentes no CI" >&2; exit 1; fi
+  echo "Assinatura: debug local"
   if [ ! -f debug.keystore ]; then
     keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
       -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
