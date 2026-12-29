@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.vsscap.baalvault"
-    android:versionCode="17" android:versionName="2.6">
+    android:versionCode="18" android:versionName="2.7">
     <!-- INTERNET only for Google sign-in (OAuth) and Drive REST backup of the
          already-encrypted vault file. The vault UI itself stays offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -62,6 +62,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="baalvault" android:host="sync" />
+            </intent-filter>
+            <!-- Batch receipt replied by the user's OWN Muse after opening
+                 a password batch: baalvault://received?batch=..&count=..
+                 Tapping it opens the app and registers the confirmation.
+                 It carries no password, only batch id and item count. -->
+            <intent-filter android:label="Confirmar recebimento do lote">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="baalvault" android:host="received" />
             </intent-filter>
         </activity>
         <activity android:name=".AutofillUnlockActivity" android:exported="true"

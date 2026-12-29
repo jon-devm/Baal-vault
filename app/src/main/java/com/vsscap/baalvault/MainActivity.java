@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Sync link from the user's OWN Muse:
+    /** Links from the user's OWN Muse (sync profile / received batch receipt v2.7):
      *  baalvault://sync?code=..&name=..&address=..&photo=..
      *  Only forwards the link to the UI, which validates the pairing
      *  code and saves name/address/photo on this device. */
@@ -169,8 +169,8 @@ public class MainActivity extends Activity {
         Uri data = intent.getData();
         if (data == null || !"baalvault".equals(data.getScheme())) return;
         String url = data.toString();
-        evalJs("window.onSyncLink&&onSyncLink("
-            + org.json.JSONObject.quote(url) + ")");
+        evalJs("(window.onVaultLink||window.onSyncLink)&&((window.onVaultLink||window.onSyncLink)("
+            + org.json.JSONObject.quote(url) + "))");
     }
 
     /** Direct import: another app/browser shares its export file to the
@@ -504,12 +504,17 @@ public class MainActivity extends Activity {
          *  Android share sheet, pre-addressed when an e-mail is set.
          *  The one-time code is NEVER included here; it goes separately. */
         @JavascriptInterface public void shareBatch(String name, String packetJson,
-                                                   String museName, String museAddress) {
+                                                   String museName, String museAddress,
+                                                   String contextText) {
             runOnUiThread(() -> {
                 Intent i=new Intent(Intent.ACTION_SEND);
-                i.setType("application/json");
+                i.setType("text/plain");
                 i.putExtra(Intent.EXTRA_SUBJECT, name);
-                i.putExtra(Intent.EXTRA_TEXT, packetJson);
+                // Context first (so any Muse understands the packet and
+                // knows how to confirm receipt), then the encrypted
+                // packet. The one-time code is NEVER in this message.
+                String ctx=contextText==null?"":contextText;
+                i.putExtra(Intent.EXTRA_TEXT, ctx + packetJson);
                 String addr=museAddress==null?"":museAddress.trim();
                 if (!addr.isEmpty()) i.putExtra(Intent.EXTRA_EMAIL, new String[]{addr});
                 String label=(museName==null||museName.trim().isEmpty())

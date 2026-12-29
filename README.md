@@ -1,6 +1,6 @@
 # baal vault — Android
 
-App Android instalável do baal vault (v2.6), compatível com o Muse: entrada por conta (Google ou
+App Android instalável do baal vault (v2.7), compatível com o Muse: entrada por conta (Google ou
 e-mail) com desbloqueio por digital, cofre criptografado por baixo
 (AES-256-GCM, PBKDF2-SHA256 600k), chave de acesso e senha-mestra só como
 recuperação, autofill do sistema, backup automático diário no Google Drive
@@ -181,7 +181,7 @@ teclado oficial, que a digita no campo e não guarda nada em disco.
 - Correções: botão de pasta manual sem ação, avatar sem escape, campo de
   senha visível, reimportar o mesmo arquivo, força da senha ao digitar.
 
-## Compatível com o Muse (v2.4)
+## Compatível com o Muse (v2.4, confirmação na v2.7)
 O baal vault é **compatível com o Muse**: cada usuário sincroniza o app com
 o **próprio Muse** (nunca com o Muse de outra pessoa; nenhum destino vem
 pré-configurado) e pode enviar senhas para ele **em lote**, com aprovação
@@ -225,3 +225,31 @@ galeria) continua disponível em Conexões.
   compartilhada não se perde mais na abertura fria do app (fila até a
   interface carregar); desconectar limpa o status antigo; versão do
   Gradle sincronizada com o manifesto.
+
+## v2.7 — confirmação de recebimento, processo simples e contexto para o Muse
+Enviar senhas ao próprio Muse virou um fluxo guiado de **3 passos**, com
+cartão de status na tela principal mostrando onde você está:
+
+1. **Pacote + contexto** — tocar em **Enviar lote ao meu Muse** (todas as
+   senhas já vêm marcadas) gera o lote (`BV-XXXXXX`) e abre o compartilhamento
+   com uma mensagem que **explica tudo para o Muse do usuário**: o que é o
+   baal vault, que o lote é só para ele, o formato do pacote criptografado,
+   que o código vem separado, que ele não deve expor senhas/código e como
+   confirmar. O pacote também leva `meta` em texto claro só com id do lote,
+   contagem e contexto (nenhuma senha fora do texto cifrado).
+2. **Código separado** — o cartão na home mostra o botão
+   **2 · Enviar código ao meu Muse**, que monta a mensagem do código único
+   (com o lembrete de como confirmar). O código **nunca é salvo no aparelho**:
+   vive só em memória até esse envio; se o app fechar antes, gere um lote novo.
+3. **Muse confirma** — ao abrir o lote, o Muse responde
+   `baalvault://received?batch=BV-XXXXXX&count=N`. Tocar no link (deep link
+   novo) ou colar no cartão registra **"✓ seu Muse confirmou o recebimento:
+   N de N itens"**, com data. Erro vira
+   `baalvault://received?batch=…&count=0&error=…` e o app avisa para gerar
+   um lote novo. A confirmação não carrega nenhuma senha.
+
+A mensagem de sincronização de perfil também ganhou o mesmo contexto
+(o que é o baal vault, que nenhuma senha vai nela, `%20` no nome).
+Contexto completo e permanente para qualquer Muse — sincronização, formato
+do pacote, receita de descriptografia e confirmação — em
+[`docs/para-o-muse.md`](docs/para-o-muse.md).

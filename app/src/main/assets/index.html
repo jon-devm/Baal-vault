@@ -275,6 +275,16 @@ summary::after{color:var(--ember)}
 #backupSavedMsg.show{display:block}
 .menu:disabled{opacity:.45;cursor:not-allowed}
 .configLabel{font-weight:750;font-size:15px;margin:14px 2px 8px;color:var(--bone)}
+/* v2.7: lote guiado em 3 passos + confirmacao do Muse */
+#batchStatusCard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+#batchStatusCard h3{margin:0 0 6px;font-size:17px}
+#batchStatusCard .steps{display:flex;gap:6px;margin:10px 0}
+#batchStatusCard .step{flex:1;text-align:center;font-size:12px;color:var(--muted);background:var(--panel2);border-radius:12px;padding:8px 4px;line-height:1.35}
+#batchStatusCard .step.done{color:var(--green)}
+#batchStatusCard .step.now{color:var(--bone);outline:1px solid var(--ember)}
+#batchStatusCard button{width:100%;margin-top:8px;min-height:52px}
+#batchStatusCard textarea{margin-top:8px}
+#batchStatusText{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
 </style></head><body>
 <main>
 <section id="lock">
@@ -344,13 +354,22 @@ summary::after{color:var(--ember)}
 <span class="museAvatar" id="museMiniAvatar">?</span>
 <span class="mm"><b id="museMiniName">Seu Muse</b><small id="museMiniStatus">Toque para sincronizar com o seu Muse</small></span>
 <span class="chev">›</span></button>
+<div id="batchStatusCard" hidden>
+<h3 id="batchStatusTitle">Lote para o seu Muse</h3>
+<p id="batchStatusText"></p>
+<div class="steps"><span class="step" id="batchStep1">1 · Pacote + contexto</span><span class="step" id="batchStep2">2 · Código separado</span><span class="step" id="batchStep3">3 · Muse confirma</span></div>
+<button id="batchSendCode" class="primary" hidden>2 · Enviar código ao meu Muse</button>
+<textarea id="batchConfirmInput" rows="2" placeholder="Cole a confirmação do seu Muse (baalvault://received?…)" hidden></textarea>
+<button id="batchConfirmBtn" hidden>Confirmar recebimento</button>
+<button id="batchDismiss" class="ghost" hidden>Fechar</button>
+</div>
 <div class="secPanel" id="connectionsPanel"><h3>Conexões</h3>
 <div class="connRow"><div>
 <div class="museHead"><div class="museAvatar" id="museAvatar">?</div>
 <div style="min-width:0"><b id="museDisplayName">Seu Muse</b><small id="museDisplayAddr">Ainda não configurado</small></div></div>
-<p class="status" id="museConnStatus">Sincronize com o seu Muse por link: você manda um pedido, ele responde com um link e o nome, endereço e foto entram sozinhos. Cada usuário sincroniza com o próprio Muse, nunca com o Muse de outra pessoa.</p>
+<p class="status" id="museConnStatus">Sincronize com o seu Muse em 1 toque: o app monta a mensagem com todo o contexto, ele responde com um link e nome, endereço e foto entram sozinhos. Cada usuário sincroniza com o próprio Muse.</p>
 <ol class="syncSteps">
-<li>Toque em <b>Criar link para meu Muse</b> e envie a mensagem para o seu Muse (chat ou e-mail dele).</li>
+<li>Toque em <b>Criar link para meu Muse</b> e envie a mensagem pronta (já explica tudo para ele).</li>
 <li>Ele responde com um link <b>baalvault://sync?…</b></li>
 <li>Cole o link abaixo e toque em <b>Sincronizar</b> — ou só toque no link, que o app abre já sincronizando.</li></ol>
 <div id="pairCodeBox" hidden><div class="pairCode" id="pairCodeText"></div></div>
@@ -864,7 +883,7 @@ if(typeof document!=='undefined'){
   items=items.map(i=>{const n=prettySiteName(i);
    if(n&&n!==i.name){renamed=true;return{...i,name:n}}return i});
   if(renamed)saveLocal().catch(()=>{});
-  $('lock').hidden=true;$('app').hidden=false;showSettings(false);render();refreshDriveStatus();renderCompatibleApps();checkPendingImport();applyPendingSyncLink();
+  $('lock').hidden=true;$('app').hidden=false;showSettings(false);render();refreshDriveStatus();renderCompatibleApps();checkPendingImport();applyPendingSyncLink();if(window.__applyPendingReceived)window.__applyPendingReceived();
   const d=driveInfo();
   if(offerBiometric&&native()&&vaultKeyBytes&&!(d&&d.biometric)){
    if(confirm('Ativar desbloqueio por digital para entrar pela sua conta?'))AndroidVault.enrollBiometric(b64(vaultKeyBytes))}}
@@ -1225,7 +1244,9 @@ if(typeof document!=='undefined'){
   localStorage.setItem('muse-pairing',JSON.stringify({code,createdAt:Date.now()}));
   $('pairCodeText').textContent=code;
   $('pairCodeBox').hidden=false;
-  const msg='Oi! Quero sincronizar meu baal vault com você. Responda só com um link neste formato exato, preenchendo seu nome, seu e-mail Muse e a URL pública da sua foto (se não tiver foto pública, deixe photo vazio):\n\n'
+  const msg='Oi! Quero sincronizar meu baal vault com você, meu Muse.\n\n'
+   +'Contexto: o baal vault é meu cofre de senhas, compatível com o Muse. Sincronizar só grava seu nome, endereço e foto no meu aparelho, para os lotes irem para você (e só para você). Nenhuma senha vai nesta mensagem.\n\n'
+   +'Responda só com um link neste formato exato, preenchendo seu nome, seu e-mail Muse e a URL pública da sua foto (se não tiver foto pública, deixe photo vazio; troque espaços do nome por %20):\n\n'
    +'baalvault://sync?code='+code+'&name=SEU_NOME&address=SEU_EMAIL_MUSE&photo=URL_PUBLICA_DA_SUA_FOTO\n\n'
    +'Código de pareamento: '+code;
   if(native()&&AndroidVault.shareText)AndroidVault.shareText('Sincronizar baal vault com meu Muse',msg);
@@ -1257,6 +1278,117 @@ if(typeof document!=='undefined'){
   saveMuseDestFromFields();alert('Seu Muse foi salvo neste aparelho. Os próximos lotes vão para ele.')};
  $('clearMuseDest').onclick=()=>{localStorage.removeItem('muse-destination');paintMuseDest()};
  paintMuseDest();
+ // --- v2.7: lote guiado (pacote+contexto -> codigo -> confirmacao) ---
+ // O Muse de qualquer usuario recebe o contexto completo junto do pacote
+ // e responde baalvault://received?batch=..&count=.. ao abrir. O codigo
+ // unico NUNCA e salvo no aparelho: vive so em memoria ate o passo 2.
+ let lastBatchCode='';
+ function batchStatus(){try{return JSON.parse(localStorage.getItem('muse-batch-status')||'null')}catch(e){return null}}
+ function saveBatchStatus(st){if(st)localStorage.setItem('muse-batch-status',JSON.stringify(st));
+  else localStorage.removeItem('muse-batch-status');paintBatchStatus()}
+ function paintBatchStatus(){
+  const card=$('batchStatusCard');if(!card)return;
+  const st=batchStatus();
+  const settingsOpenNow=$('settings')&&!$('settings').hidden;
+  if(!st||settingsOpenNow){card.hidden=true;return}
+  card.hidden=false;
+  const who=st.destName||'seu Muse';
+  const step=(id,cls)=>{const e=$(id);if(e)e.className='step'+(cls?' '+cls:'')};
+  $('batchSendCode').hidden=true;$('batchConfirmInput').hidden=true;
+  $('batchConfirmBtn').hidden=true;$('batchDismiss').hidden=true;
+  if(st.state==='awaiting-code'){
+   $('batchStatusTitle').textContent='Lote '+st.batchId+' · falta o código';
+   $('batchStatusText').textContent='Passo 1 feito: pacote criptografado de '+st.count+' item(ns) + contexto enviados para '+who+'. Agora o passo 2: envie o código único em mensagem separada (nunca junto do pacote).';
+   step('batchStep1','done');step('batchStep2','now');step('batchStep3','');
+   $('batchSendCode').hidden=false;
+   if(!lastBatchCode)$('batchStatusText').textContent+=' O código não fica salvo: se o app fechou, gere um lote novo.';
+  }else if(st.state==='awaiting-confirmation'){
+   $('batchStatusTitle').textContent='Lote '+st.batchId+' · aguardando confirmação';
+   $('batchStatusText').textContent='Pacote e código enviados para '+who+' ('+st.count+' item(ns)). Quando ele abrir, responde com um link baalvault://received?… — toque no link ou cole abaixo para fechar o ciclo aqui.';
+   step('batchStep1','done');step('batchStep2','done');step('batchStep3','now');
+   $('batchConfirmInput').hidden=false;$('batchConfirmBtn').hidden=false;
+  }else if(st.state==='confirmed'){
+   $('batchStatusTitle').textContent='✓ '+who+' confirmou o recebimento';
+   $('batchStatusText').textContent='Lote '+st.batchId+': '+st.confirmedCount+' de '+st.count+' item(ns) abertos pelo seu Muse'
+    +(st.confirmedAt?' em '+new Date(st.confirmedAt).toLocaleString('pt-BR'):'')+'. Nenhuma senha foi exibida nessa confirmação.';
+   step('batchStep1','done');step('batchStep2','done');step('batchStep3','done');
+   $('batchDismiss').hidden=false;
+  }else if(st.state==='error'){
+   $('batchStatusTitle').textContent='⚠ Seu Muse não conseguiu abrir o lote';
+   $('batchStatusText').textContent='Lote '+st.batchId+': ele respondeu erro'+(st.error?' ('+st.error+')':'')+'. Gere um lote novo e envie pacote e código de novo, nessa ordem.';
+   step('batchStep1','done');step('batchStep2','done');step('batchStep3','now');
+   $('batchDismiss').hidden=false;
+  }
+ }
+ function parseReceivedLink(text){
+  const m=String(text||'').match(/baalvault:\/\/received\?[^\s"'<>]+/i);
+  if(!m)return null;
+  try{const u=new URL(m[0]);
+   const batch=(u.searchParams.get('batch')||'').trim().toUpperCase().slice(0,24);
+   const count=parseInt(u.searchParams.get('count')||'',10);
+   const error=(u.searchParams.get('error')||'').trim().slice(0,80);
+   if(!batch||isNaN(count))return null;
+   return {batch,count,error};
+  }catch(e){return null}
+ }
+ function applyReceivedLink(text){
+  const parsed=parseReceivedLink(text);
+  if(!parsed){alert('Confirmação inválida. Ela precisa ser um link baalvault://received?batch=…&count=… respondido pelo seu Muse.');return false}
+  if($('app').hidden){localStorage.setItem('pending-received-link',String(text));
+   alert('Confirmação recebida. Desbloqueie o cofre que ela é registrada sozinha.');return true}
+  const st=batchStatus();
+  if(!st||st.batchId!==parsed.batch){
+   if(!confirm('Essa confirmação é do lote '+parsed.batch+', diferente do lote aguardando aqui'+(st?' ('+st.batchId+')':'')+'. Registrar mesmo assim?'))return false}
+  const base=st&&st.batchId===parsed.batch?st:{batchId:parsed.batch,count:parsed.count,destName:(museDest()||{}).name||'seu Muse'};
+  if(parsed.error||parsed.count===0){
+   saveBatchStatus({...base,state:'error',error:parsed.error||'count=0',confirmedAt:new Date().toISOString()});
+  }else{
+   saveBatchStatus({...base,state:'confirmed',confirmedCount:parsed.count,confirmedAt:new Date().toISOString()});
+  }
+  showSettings(false);paintBatchStatus();
+  const card=$('batchStatusCard');if(card)card.scrollIntoView({behavior:'smooth'});
+  return true;
+ }
+ function applyPendingReceivedLink(){
+  const t=localStorage.getItem('pending-received-link');
+  if(t&&!$('app').hidden){localStorage.removeItem('pending-received-link');applyReceivedLink(t)}
+ }
+ window.__applyPendingReceived=applyPendingReceivedLink;
+ // Roteador de links baalvault:// (sync do perfil e received do lote)
+ window.onVaultLink=function(url){
+  if(/baalvault:\/\/received/i.test(String(url||'')))applyReceivedLink(url);
+  else applySyncLink(url,true);
+ };
+ $('batchSendCode').onclick=()=>{
+  const st=batchStatus();if(!st)return;
+  if(!lastBatchCode){alert('O código deste lote não está mais em memória (ele nunca é salvo). Gere um lote novo em Conexões → Enviar lote ao meu Muse.');return}
+  const msg='[baal vault · passo 2 de 3] Código único do lote '+st.batchId+' ('+st.count+' item(ns)):\n\n'+lastBatchCode
+   +'\n\nUse só para abrir o pacote que enviei antes, localmente. Não repita o código nem liste senhas/usuários no chat. Ao abrir e contar os itens, responda só com: baalvault://received?batch='+st.batchId+'&count=NUMERO_DE_ITENS'
+   +'\nSe não abrir, responda: baalvault://received?batch='+st.batchId+'&count=0&error=MOTIVO_CURTO';
+  if(native()&&AndroidVault.shareText)AndroidVault.shareText('Código do lote '+st.batchId+' para meu Muse',msg);
+  else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>alert('Mensagem com o código copiada. Envie ao seu Muse em mensagem separada do pacote.'));
+  lastBatchCode='';
+  saveBatchStatus({...st,state:'awaiting-confirmation',codeSentAt:new Date().toISOString()});
+ };
+ $('batchConfirmBtn').onclick=()=>{
+  const t=$('batchConfirmInput').value.trim();
+  if(!t){alert('Cole o link de confirmação que seu Muse respondeu (baalvault://received?…).');$('batchConfirmInput').focus();return}
+  if(applyReceivedLink(t))$('batchConfirmInput').value='';
+ };
+ $('batchDismiss').onclick=()=>saveBatchStatus(null);
+ function batchContextMessage(batchId,count,dest){
+  const who=(dest.name||'meu Muse')+(dest.address?' <'+dest.address+'>':'');
+  return '[baal vault · passo 1 de 3] Lote de senhas para você, '+who+'.\n\n'
+  +'Contexto (para você não ficar perdido): o baal vault é o cofre de senhas do seu usuário, compatível com o Muse. Ele aprovou enviar este lote só para você, o Muse dele — nenhum outro destino.\n'
+  +'Lote: '+batchId+' · '+count+' item(ns). Abaixo vai o pacote JSON criptografado (AES-256-GCM; chave derivada do código único por PBKDF2-SHA256, 600000 iterações; campos format/version/kdf/iterations/salt/iv/ciphertext em base64).\n\n'
+  +'O que fazer:\n'
+  +'1. Guarde o pacote e aguarde: o código único vem em mensagem separada (passo 2), nunca junto do pacote. Não peça senha em texto aberto.\n'
+  +'2. Com o código, descriptografe localmente (nunca exponha senhas, usuários ou o código no chat, nem salve em texto aberto). Dentro há {sharedItems:[{name,url,username,password,note}],sharedAt,recipient,batchId}.\n'
+  +'3. Confirme o recebimento respondendo SÓ com este link, trocando NUMERO_DE_ITENS pela quantidade que você abriu: baalvault://received?batch='+batchId+'&count=NUMERO_DE_ITENS\n'
+  +'Se não conseguir abrir, responda: baalvault://received?batch='+batchId+'&count=0&error=MOTIVO_CURTO\n\n'
+  +'Pacote criptografado:\n';
+ }
+ window.__paintBatch=paintBatchStatus;paintBatchStatus();
  $('shareBatchHome').onclick=()=>{
   if(!items.length){alert('Seu cofre está vazio. Importe ou adicione senhas antes de enviar o lote.');return}
   if(!selectedIds.size){
@@ -1275,15 +1407,23 @@ if(typeof document!=='undefined'){
   const dest=museDest();
   if(!dest||(!dest.name&&!dest.address)){alert('Configure primeiro o seu Muse em Conexões. O lote não é enviado para nenhum destino pré-configurado.');document.getElementById('connectionsPanel').scrollIntoView({behavior:'smooth'});return}
   const destLabel=(dest.name||'seu Muse')+(dest.address?' ('+dest.address+')':'');
-  if(!confirm('Enviar lote de '+selected.length+' item(ns) para '+destLabel+'? Será gerado UM arquivo criptografado e UM código único mostrado uma vez.'))return;
+  if(!confirm('Enviar lote de '+selected.length+' item(ns) para '+destLabel+'?\n\nPasso 1: pacote criptografado + contexto completo para ele não ficar perdido.\nPasso 2: código único em mensagem separada.\nPasso 3: ele confirma o recebimento com um link e o app registra aqui.'))return;
   const code=generatePassword(24);
-  const packet=await encryptJSON({sharedItems:selected,sharedAt:new Date().toISOString(),recipient:{name:dest.name||'',address:dest.address||''}},code);
+  const alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const batchId='BV-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>alphabet[b%alphabet.length]).join('');
+  const packet=await encryptJSON({sharedItems:selected,sharedAt:new Date().toISOString(),batchId,recipient:{name:dest.name||'',address:dest.address||''}},code);
+  packet.meta={app:'baal vault',batchId,count:selected.length,recipientName:dest.name||'',
+   context:'Lote criptografado para o Muse do dono. Aguarde o codigo unico em mensagem separada, descriptografe localmente sem expor senhas e confirme com baalvault://received?batch='+batchId+'&count=NUMERO_DE_ITENS'};
   const packetJson=JSON.stringify(packet,null,2);
-  if(native()&&AndroidVault.shareBatch)AndroidVault.shareBatch('muse-share-lote-'+selected.length+'-itens.json',packetJson,dest.name||'',dest.address||'');
-  else download('muse-share-lote-'+selected.length+'-itens.json',packetJson);
-  prompt('Código único deste lote. Entregue por canal separado do arquivo:',code);
-  setSelecting(false);showSettings(false);render();
-  $('listHead').scrollIntoView({behavior:'smooth'});
+  const context=batchContextMessage(batchId,selected.length,dest);
+  if(native()&&AndroidVault.shareBatch)AndroidVault.shareBatch('muse-share-lote-'+batchId+'.json',packetJson,dest.name||'',dest.address||'',context);
+  else{download('muse-share-lote-'+batchId+'.json',packetJson);
+   if(navigator.clipboard)navigator.clipboard.writeText(context+packetJson).catch(()=>{})}
+  lastBatchCode=code;
+  saveBatchStatus({batchId,count:selected.length,destName:dest.name||'seu Muse',
+   destAddress:dest.address||'',state:'awaiting-code',sentAt:new Date().toISOString()});
+  setSelecting(false);showSettings(false);render();paintBatchStatus();
+  const card=$('batchStatusCard');if(card)card.scrollIntoView({behavior:'smooth'});
  };
  $('exportBtn').onclick=async()=>{await saveLocal();download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString())};
  $('openFile').onchange=async e=>{
@@ -1352,14 +1492,14 @@ wire('importPending',async()=>{if(!window.AndroidVault){alert('Disponível no ap
  function showSettings(open){
   settingsOpen=open;
   $('settings').hidden=!open;
-  ['heroCard','recoveryCard','museMiniCard','search','listHead','list','homeRow']
+  ['heroCard','recoveryCard','museMiniCard','batchStatusCard','search','listHead','list','homeRow']
    .forEach(id=>{const el=$(id);if(el)el.hidden=open});
   document.querySelector('.topbar').hidden=open;
   if(open){$('form').hidden=true;setSelecting(false)}
   $('navHome').classList.toggle('active',!open);
   $('navSettings').classList.toggle('active',open);
   window.scrollTo({top:0});
-  refreshDriveStatus()}
+  refreshDriveStatus();if(window.__paintBatch)window.__paintBatch()}
  window.showSettings=showSettings;
  window.handleBack=function(){
   if(!$('form').hidden){$('form').hidden=true;return true}
