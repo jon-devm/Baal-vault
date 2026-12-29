@@ -9,10 +9,17 @@ import java.util.Base64;
 
 /** Pure helpers (no Android deps) so they can be unit-tested on the JVM. */
 public final class DriveUtil {
+    // Custom-scheme redirect for the Android OAuth client. Google blocks it
+    // with Error 400 invalid_request ("Custom URI scheme is not enabled for
+    // your Android client") until "Enable custom URI scheme" is turned on in
+    // Google Cloud Console > Credentials > baal vault Android > Advanced
+    // Settings. No app-side change can bypass that console switch.
     public static final String REDIRECT_URI = "com.vsscap.baalvault:/oauth2redirect";
     public static final String SCOPE =
-        "openid email profile https://www.googleapis.com/auth/drive.file";
+        "openid email profile https://www.googleapis.com/auth/drive.file"
+        + " https://www.googleapis.com/auth/drive.appdata";
     public static final String BACKUP_NAME = "baal-vault-backup.json";
+    public static final String RECOVERY_NAME = "baal-vault-recovery.json";
     public static final String FOLDER_NAME = "baal vault";
 
     private DriveUtil() {}
@@ -125,6 +132,14 @@ public final class DriveUtil {
         out.write(content.getBytes(StandardCharsets.UTF_8));
         out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
         return out.toByteArray();
+    }
+
+    /** SHA-256 hex, used to prove the Drive copy is byte-identical. */
+    public static String sha256Hex(byte[] data) throws Exception {
+        byte[] d = MessageDigest.getInstance("SHA-256").digest(data);
+        StringBuilder out = new StringBuilder();
+        for (byte b : d) out.append(String.format("%02x", b));
+        return out.toString();
     }
 
     public static String jsonEscape(String s) {

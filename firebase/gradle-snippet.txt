@@ -1,0 +1,11 @@
+# Ativacao FCM exige build Gradle (o build.sh manual aapt2/javac/d8 nao
+# mescla os ~25 AARs/recursos/manifest do Firebase). Versoes conferidas
+# no Google Maven em 2026-12-29: firebase-messaging 26.0.3.
+# settings.gradle / build.gradle raiz: google() + mavenCentral()
+# build.gradle raiz:
+#   plugins { id "com.google.gms.google-services" version "4.4.2" apply false }
+# app/build.gradle:
+#   plugins { id "com.android.application"; id "com.google.gms.google-services" }
+#   dependencies { implementation "com.google.firebase:firebase-messaging:26.0.3" }
+# google-services.json vai em app/ (um por app: vault e teclado).
+# Pedir POST_NOTIFICATIONS em runtime no Android 13+ antes de prometer push.

@@ -9,7 +9,14 @@ public class DriveBackupJobService extends JobService {
         new Thread(() -> {
             boolean retry = false;
             try { DriveBackup.backupNow(this); }
-            catch (Exception e) { retry = DriveBackup.isConnected(this); }
+            catch (Exception e) {
+                retry = DriveBackup.isConnected(this);
+                // Failure must be visible, not silent. No vault data in it.
+                BaalNotifications.show(this, BaalNotifications.CH_BACKUP,
+                    "Backup no Drive falhou",
+                    "O baal vault tentará de novo. Abra o app e toque em "
+                    + "Salvar e verificar agora se quiser conferir já.", null);
+            }
             jobFinished(params, retry);
         }).start();
         return true;

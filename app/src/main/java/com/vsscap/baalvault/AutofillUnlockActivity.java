@@ -66,6 +66,7 @@ public class AutofillUnlockActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         domain = getIntent().getStringExtra("domain");
         pkg = getIntent().getStringExtra("pkg");
         usernameId = getIntent().getParcelableExtra("usernameId");

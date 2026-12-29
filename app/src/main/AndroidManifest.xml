@@ -1,29 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.vsscap.baalvault"
-    android:versionCode="5" android:versionName="1.4">
+    android:versionCode="17" android:versionName="2.6">
     <!-- INTERNET only for Google sign-in (OAuth) and Drive REST backup of the
          already-encrypted vault file. The vault UI itself stays offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Only to warn if the automatic Drive backup fails. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Visibility of the baal keyboard only, to verify its signature
          before handing it a credential through the keyboard bridge. -->
     <queries>
         <package android:name="br.vss.baalkeyboard" />
+        <!-- detect installed browsers/managers for direct import guidance -->
+        <package android:name="com.android.chrome" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.opera.browser" />
+        <package android:name="com.sec.android.app.sbrowser" />
+        <package android:name="com.samsung.android.spay" />
+        <package android:name="com.x8bit.bitwarden" />
+        <package android:name="com.onepassword.android" />
+        <package android:name="com.lastpass.lpandroid" />
+        <package android:name="proton.android.pass" />
+        <package android:name="com.dashlane" />
+        <package android:name="com.azure.authenticator" />
     </queries>
     <application
         android:label="baal vault"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher" android:supportsRtl="true"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Direct import: receive a password export shared/opened from
+                 a browser or password manager. -->
+            <intent-filter android:label="Importar para o baal vault">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- Sync link replied by the user's OWN Muse:
+                 baalvault://sync?code=..&name=..&address=..&photo=..
+                 Tapping it opens the app and syncs name/address/photo.
+                 The UI validates the pairing code before saving. -->
+            <intent-filter android:label="Sincronizar com meu Muse">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="baalvault" android:host="sync" />
             </intent-filter>
         </activity>
         <activity android:name=".AutofillUnlockActivity" android:exported="true"
@@ -38,13 +76,21 @@
             <meta-data android:name="android.autofill"
                 android:resource="@xml/autofill_service" />
         </service>
+        <!-- OAuth return: Google redirects to the custom scheme URI
+             com.vsscap.baalvault:/oauth2redirect (single slash, NO host).
+             The filter must therefore match on scheme only (AppAuth style);
+             declaring android:host="oauth2redirect" would require
+             com.vsscap.baalvault://oauth2redirect and the browser return
+             would never reach the app, looping back to Google.
+             OAuthRedirectActivity validates path/host + state itself. -->
         <activity android:name=".OAuthRedirectActivity" android:exported="true"
+            android:launchMode="singleTop"
             android:excludeFromRecents="true" android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.vsscap.baalvault" android:host="oauth2redirect" />
+                <data android:scheme="com.vsscap.baalvault" />
             </intent-filter>
         </activity>
         <service android:name=".DriveBackupJobService" android:exported="true"

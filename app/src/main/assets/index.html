@@ -1,72 +1,467 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>baal vault</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0b0b0f;color:#f5f5f7}
-main{max-width:560px;margin:0 auto;padding:22px 14px 40px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.logo{font-weight:800;font-size:22px}.logo span{color:#ff4d6d}
-.badge{font-size:12px;background:#1c2b1c;color:#7ee787;padding:5px 10px;border-radius:20px}
-input{width:100%;background:#1c1c22;border:1px solid #2a2a33;border-radius:12px;padding:13px;color:#fff;font-size:15px;margin-bottom:10px}
-button,.btn{background:#26262e;color:#fff;border:0;border-radius:12px;padding:13px 14px;font-weight:600;cursor:pointer;text-align:center;font-size:14px}
-.primary{background:linear-gradient(135deg,#ff4d6d,#7c3aed)}
-#lock button{width:100%;margin-bottom:10px;padding:15px 14px;font-size:15px}
-.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
-.item{display:flex;align-items:center;gap:10px;background:#1c1c22;border-radius:14px;padding:11px;margin-bottom:8px}
-.item button{padding:8px 9px;background:#26262e}
-.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#26262e;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ff7ab6}
+<title>baal vault</title><style>
+*{box-sizing:border-box}
+:root{--bg:#0c0a09;--panel:#141110;--panel2:#1a1512;--line:#332a24;--bone:#ede4d3;--muted:#a89a87;--ember:#e63b2e;--ember2:#ff6a3d;--brass:#c9a227;--green:#9dbb7a}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--bone);min-height:100vh}
+/* textura de pedra / grade fina, sem brilho generico */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:
+ repeating-linear-gradient(0deg,transparent 0 47px,rgba(237,228,211,.035) 47px 48px),
+ repeating-linear-gradient(90deg,transparent 0 47px,rgba(237,228,211,.035) 47px 48px),
+ radial-gradient(700px 420px at 50% -120px,rgba(230,59,46,.16),transparent 65%)}
+main{position:relative;max-width:560px;margin:0 auto;padding:0 18px 56px}
+button,.btn{font:inherit;color:var(--bone);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:14px 16px;font-weight:650;cursor:pointer;text-align:center;font-size:15px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button:active,.btn:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.primary{background:linear-gradient(180deg,#f04a35,#c6281d);border-color:#7e1a12;color:#fff8ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.ghost{background:none;border:0;color:var(--muted);clip-path:none;font-weight:550}
+input{width:100%;background:#0f0d0b;border:1px solid var(--line);border-radius:4px;padding:15px 14px;color:var(--bone);font-size:16px;margin-bottom:12px}
+input::placeholder{color:#776c5e}
+.muted{color:var(--muted)}.small{font-size:13px;line-height:1.55}
+/* selo */
+.hero{text-align:center;padding:34px 8px 20px}
+.seal{width:104px;height:104px;margin:0 auto 18px;position:relative}
+.seal svg{width:100%;height:100%;display:block}
+.hero h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:40px;letter-spacing:1px;text-transform:lowercase}
+.hero h1 span{color:var(--ember)}
+.eyebrow{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:4px;color:var(--brass);text-transform:uppercase;margin-bottom:10px}
+.hero p{margin:10px auto 0;max-width:360px;color:var(--muted);font-size:15px;line-height:1.55}
+.card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--ember);padding:22px 18px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.account{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.avatar{width:50px;height:50px;flex:0 0 50px;background:#241a14;border:1px solid var(--brass);color:var(--brass);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:22px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.account b{font-size:16px;display:block;word-break:break-all}
+.account p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+#lock .card>button{width:100%;margin-bottom:12px;padding:16px;font-size:16px}
+#googleSignIn{background:var(--bone);color:#1c1712;border-color:var(--bone);display:flex;align-items:center;justify-content:center;gap:10px}
+.gmark{font-weight:900;font-size:19px;color:#c6281d}
+.divider{display:flex;align-items:center;gap:12px;margin:4px 0 14px;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-family:ui-monospace,monospace}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.foot{text-align:center;color:var(--muted);font-size:13px;line-height:1.7;margin:20px 12px 0;font-family:ui-monospace,monospace}
+.topbar{display:flex;align-items:center;gap:12px;padding:22px 0 16px;border-bottom:2px solid var(--line);margin-bottom:18px}
+.topbar .avatar{width:42px;height:42px;flex-basis:42px;font-size:18px}
+.topbar .who{flex:1;min-width:0}.topbar .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .who small{color:var(--brass);font-family:ui-monospace,monospace;letter-spacing:1px}
+#lockBtn{padding:9px 14px;font-size:14px}
+/* cofre: placa de metal, nao card gradiente */
+.heroCard{position:relative;background:linear-gradient(180deg,#1d1713,#130f0d);border:1px solid var(--line);border-left:5px solid var(--ember);padding:20px 20px 18px;margin-bottom:16px;overflow:hidden}
+.heroCard::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border:1px solid rgba(201,162,39,.35);border-radius:50%;box-shadow:0 0 0 18px rgba(201,162,39,.05),0 0 0 38px rgba(201,162,39,.04)}
+.heroCard small{font-family:ui-monospace,monospace;letter-spacing:4px;font-size:11px;color:var(--brass)}
+.heroCard .count{font-family:Georgia,serif;font-size:38px;font-weight:700;margin:6px 0 4px}
+.heroCard p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;position:relative;z-index:1}
+#search{background:#0f0d0b}
+.notice{border:1px solid #6b5518;border-left:5px solid var(--brass);background:#1a150c;padding:16px;margin-bottom:16px}
+.notice b{display:block;margin-bottom:5px;font-family:Georgia,serif;font-size:18px}.notice p{margin:0 0 12px;color:#d8cbb2;font-size:14px;line-height:1.55}
+.notice button{width:100%}
+.notice.ok{border-color:#44542f;border-left-color:var(--green);background:#12160d}
+.empty{text-align:center;padding:36px 18px;border:1px dashed #4a3c30;color:var(--muted);margin-bottom:16px}
+.empty .big{font-family:Georgia,serif;font-size:34px;color:var(--brass);margin-bottom:8px}.empty b{color:var(--bone);display:block;font-family:Georgia,serif;font-size:19px;margin-bottom:5px}
+/* livro-razao */
+.item{display:flex;align-items:center;gap:11px;background:transparent;border-bottom:1px solid var(--line);padding:13px 2px}
+.item .avatar{width:40px;height:40px;flex-basis:40px;font-size:17px}
 .meta{flex:1;min-width:0}.meta b,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta small{color:#9a9aa5}.dots{color:#9a9aa5}
-.muted{color:#9a9aa5}.small{font-size:12px;line-height:1.5}
-input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:#ff4d6d}
-#form{margin-top:14px;background:#15151b;border-radius:16px;padding:14px}
+.meta small{color:var(--muted);margin-top:2px;font-family:ui-monospace,monospace;font-size:12.5px}.dots{color:#776c5e;letter-spacing:2px}
+.item button{padding:8px 9px;background:#171210;clip-path:none;border-radius:4px}
+input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--ember)}
+.row{display:flex;gap:10px;margin:16px 0}.row>*{flex:1}
+details{background:transparent;border-top:2px solid var(--line);margin-bottom:4px}
+summary{list-style:none;cursor:pointer;padding:17px 2px;font-family:Georgia,serif;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ember);font-size:22px;font-family:ui-monospace,monospace}
+details[open] summary::after{content:"–"}
+details .body{padding:0 0 14px}
+.menu{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;border:0;border-bottom:1px solid #241d18;border-radius:0;padding:13px 2px;margin:0;font-size:15px;clip-path:none}
+.menu .ic{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);color:var(--brass);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:14px;transform:rotate(45deg)}
+.menu .ic>*{transform:rotate(-45deg)}
+.menu .mt{flex:1;min-width:0}.menu .mt b{display:block}.menu .mt small{color:var(--muted);font-weight:450;font-size:13px}
+.menu .chev{color:var(--ember);font-size:20px}
+.menu.primary{background:linear-gradient(180deg,#f04a35,#c6281d);color:#fff8ec;padding:15px 14px;margin-bottom:8px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.menu.primary .ic{border-color:rgba(255,255,255,.5);color:#fff}.menu.primary .mt small{color:rgba(255,248,236,.85)}.menu.primary .chev{color:#fff}
+.status{font-size:13.5px;line-height:1.65;color:var(--muted);margin:6px 2px 10px}
+#form{margin:14px 0;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--brass);padding:18px}
+#form h3{margin:2px 0 14px;font-family:Georgia,serif;font-size:20px}
+.fieldErr{color:#ff8a75;font-size:13px;margin:-6px 0 12px;text-align:left}
+input.invalid{border-color:var(--ember)}
+button:disabled{opacity:.55;cursor:wait}
+select{width:100%;background:#0f0d0b;border:1px solid var(--line);border-radius:4px;padding:14px;color:var(--bone);font-size:15px;margin-bottom:12px}
+.switchRow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #241d18;font-size:15px}
+.switchRow .mt{flex:1}.switchRow small{display:block;color:var(--muted);font-size:13px}
+.secPanel{border:1px solid var(--line);border-left:5px solid var(--brass);background:#15110e;padding:16px;margin-bottom:16px}
+.secPanel h3{margin:0 0 4px;font-family:Georgia,serif;font-size:19px}
+.secScore{font-family:ui-monospace,monospace;color:var(--brass);font-size:13px;letter-spacing:1px}
+.tip{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #241d18}
+.tip:last-child{border-bottom:0}
+.tip .dot{width:22px;height:22px;flex:0 0 22px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;transform:rotate(45deg);margin-top:2px}
+.tip .dot>*{transform:rotate(-45deg)}
+.tip.ok .dot{color:var(--green);border-color:#44542f}.tip.warn .dot{color:var(--brass);border-color:#6b5518}.tip.bad .dot{color:#ff8a75;border-color:#7e1a12}
+.tip .mt{flex:1;min-width:0}.tip b{display:block;font-size:14.5px}.tip small{color:var(--muted);font-size:13px;line-height:1.45}
+.tip button{padding:8px 11px;font-size:13px;flex:0 0 auto}
+.srcRow{display:flex;gap:11px;align-items:center;padding:12px 2px;border-bottom:1px solid #241d18}
+.srcRow .mt{flex:1;min-width:0}.srcRow b{display:block}.srcRow small{color:var(--muted);font-size:13px}
+.pill{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:1px;padding:4px 8px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{color:var(--green);border-color:#44542f}
+.strength{height:5px;background:#241d18;margin:-4px 0 12px}.strength i{display:block;height:100%;width:0;background:var(--ember);transition:width .2s}
+/* v1.9 premium: profundidade, hierarquia, estados */
+body{background:radial-gradient(900px 520px at 50% -180px,#241611 0,#0c0a09 55%)}
+main{padding-bottom:72px}
+.card,.heroCard,#form,.secPanel,.notice{box-shadow:0 24px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(237,228,211,.06)}
+button{transition:filter .15s,transform .1s}button:hover{filter:brightness(1.12)}
+.hero{padding-top:44px}.seal{filter:drop-shadow(0 10px 28px rgba(230,59,46,.35))}
+#lock.unlock .hero{padding:26px 8px 14px}#lock.unlock .seal{width:72px;height:72px;margin-bottom:12px}
+#lock.unlock .hero h1{font-size:30px}#lock.unlock .eyebrow{display:none}
+#unlockBox>button,#registerBox>button{width:100%;margin-bottom:12px;padding:16px;font-size:16px}
+#bioUnlock{display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;padding:18px}
+#bioUnlock svg{width:26px;height:26px;flex:0 0 26px}
+#codeBox{margin-bottom:12px}#codeBox button{width:100%;padding:15px}
+.topbar{position:sticky;top:0;background:rgba(12,10,9,.92);backdrop-filter:blur(10px);z-index:5;padding-top:16px}
+.iconBtn{width:44px;height:44px;flex:0 0 44px;padding:0;display:flex;align-items:center;justify-content:center;clip-path:none;border-radius:50%}
+.iconBtn svg{width:22px;height:22px}
+.heroCard .count{font-size:44px;letter-spacing:.5px}
+#heroSecurity{margin-top:14px;padding:10px 14px;font-size:13.5px;position:relative;z-index:1}
+.item{padding:15px 4px}.item:hover{background:rgba(237,228,211,.03)}
+.item button{font-size:13px;padding:9px 11px}
+.settingsHead{display:flex;align-items:center;gap:12px;padding:20px 0 14px;border-bottom:2px solid var(--line);margin-bottom:18px}
+.settingsHead h2{margin:0;font-family:Georgia,serif;font-size:26px;flex:1}
+.contaCard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--brass);padding:18px;margin-bottom:18px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.contaCard button{width:100%;padding:15px;margin-top:12px}
+.verified{color:var(--green);font-weight:650}
+summary{letter-spacing:.2px}
+details{margin-bottom:10px}
+input,select{transition:border-color .15s}input:focus,select:focus{border-color:var(--brass);outline:none}
+@media (max-width:420px){.dots{display:none}.hero h1{font-size:34px}main{padding:0 14px 44px}}
+.connRow{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.connRow:first-of-type{border-top:0}.connRow button{margin-top:8px}
+
+/* ===== v2.3: navegação clara, lista legível, sem chanfro/diamante ===== */
+button,.btn,.card,.contaCard,.menu.primary{clip-path:none;border-radius:14px}
+.avatar{clip-path:none;border-radius:50%}
+.menu .ic{transform:none;border-radius:10px}.menu .ic>*{transform:none}
+.tip .dot{transform:none;border-radius:50%}.tip .dot>*{transform:none}
+main{padding-bottom:104px}
+.topbar{padding:16px 0 12px}
+.heroCard{border-radius:18px;border-left:1px solid var(--line);padding:16px 18px}
+.heroCard .count{font-size:26px;font-family:system-ui,sans-serif;font-weight:750}
+.heroCard::after{display:none}
+#search{border-radius:14px;padding:16px;font-size:16px}
+.listHead{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 6px}
+.listHead h2{margin:0;font-size:18px}
+.listHead button{padding:9px 14px;font-size:14px;border-radius:999px}
+.item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:12px 12px;margin-bottom:10px;cursor:pointer;min-height:72px}
+.item:active{background:var(--panel2)}
+.siteTile{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:flex;align-items:center;
+ justify-content:center;font-size:20px;font-weight:800;color:#fff;letter-spacing:.5px}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{display:block;color:var(--muted);font-size:13px;margin-top:3px;font-family:inherit;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .pwLine{color:#8d7f6d;font-size:12.5px;letter-spacing:2px;margin-top:2px}
+.iconAct{width:44px;height:44px;flex:0 0 44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#1d1713}
+.iconAct svg{width:20px;height:20px}
+.item .sel{display:none}
+body.selecting .item .sel{display:block}
+body.selecting .iconAct{display:none}
+#batchBar{position:fixed;left:12px;right:12px;bottom:86px;z-index:30;background:#241a14;border:1px solid var(--brass);
+ border-radius:16px;padding:12px;display:none;gap:10px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+body.selecting #batchBar{display:flex}
+#batchBar b{flex:1;font-size:14px}
+#batchBar button{padding:12px 14px}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:none;
+ background:rgba(16,13,11,.97);border-top:1px solid var(--line);
+ padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#app:not([hidden]) .bottomNav{display:flex}
+.bottomNav button{flex:1;background:none;border:0;border-radius:12px;padding:10px 4px;color:var(--muted);
+ font-size:13px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px}
+.bottomNav button svg{width:23px;height:23px}
+.bottomNav button.active{color:var(--bone);background:#241a14}
+.bottomNav button.active svg{color:var(--ember2)}
+.settingsHead{position:sticky;top:0;background:rgba(12,10,9,.97);z-index:6;padding:14px 0}
+#settingsBack{width:auto;height:48px;flex:0 0 auto;border-radius:999px;padding:0 18px;gap:8px;font-size:15px;font-weight:700}
+.secPanel{border-radius:18px;border-left:1px solid var(--line)}
+.museHead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.museAvatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;object-fit:cover;
+ background:#241a14;border:2px solid var(--brass);display:flex;align-items:center;justify-content:center;
+ font-size:26px;font-weight:800;color:var(--brass);overflow:hidden}
+.museAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.museHead b{font-size:17px;display:block}.museHead small{color:var(--muted);display:block;margin-top:2px;word-break:break-all}
+label.btn{display:flex;align-items:center;justify-content:center}
+.empty{border-radius:18px}
+details summary{font-family:system-ui,sans-serif;font-size:16.5px}
+#form{border-radius:18px}
+
+/* ===== v2.4: visual novo — grafite limpo, um acento, home enxuta ===== */
+:root{--bg:#0e0e10;--panel:#17171b;--panel2:#1f1f24;--line:rgba(255,255,255,.09);
+ --bone:#f4f1ea;--muted:#a6a6b0;--ember:#ff4a2d;--ember2:#ff6a4d;--brass:#e8b34b;--green:#7fc97f}
+body{background:var(--bg);font-family:system-ui,-apple-system,Roboto,sans-serif}
+body::before{display:none}
+main{max-width:520px;padding:0 16px 112px}
+button,.btn{border-radius:16px;border:1px solid var(--line);background:var(--panel2);
+ color:var(--bone);padding:15px 16px;font-weight:650;box-shadow:none}
+button:active{transform:scale(.985)}
+.primary{background:var(--ember);border-color:var(--ember);color:#fff;box-shadow:0 8px 24px rgba(255,74,45,.28)}
+.ghost{background:none;border:0;color:var(--muted)}
+input,select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:15px 14px;color:var(--bone);font-size:16px;margin-bottom:12px;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--ember);outline:none}
+textarea{resize:vertical;min-height:56px}
+.hero{padding:40px 8px 22px}
+.seal{width:88px;height:88px;filter:none}
+.hero h1{font-family:system-ui,sans-serif;font-size:36px;font-weight:800;letter-spacing:-.5px}
+.eyebrow{letter-spacing:3px;color:var(--muted);font-family:system-ui,sans-serif;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:none}
+.avatar{background:#26262d;border:0;color:var(--bone);font-family:system-ui,sans-serif}
+#googleSignIn{background:#f4f1ea;color:#141416;border-color:#f4f1ea}
+.topbar{border-bottom:0;padding:18px 0 10px;background:rgba(14,14,16,.94)}
+.topbar .who small{color:var(--muted);letter-spacing:1.5px;font-family:system-ui,sans-serif;font-weight:700;font-size:10.5px}
+#lockBtn{border-radius:999px;padding:10px 16px}
+.iconBtn{background:var(--panel2)}
+.heroCard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:none;margin-bottom:12px}
+.heroCard small{color:var(--muted);font-family:system-ui,sans-serif;font-weight:700;letter-spacing:2px}
+.heroCard .count{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px}
+.heroCard p{color:var(--muted);font-size:14px}
+#heroSecurity{margin-top:12px;border-radius:999px;padding:10px 16px;font-size:13.5px}
+#search{border-radius:16px;background:var(--panel);padding:16px}
+.notice{border:1px solid rgba(232,179,75,.4);background:#1d1a12;border-radius:20px;padding:18px}
+.notice b{font-family:system-ui,sans-serif;font-size:17px}
+.secPanel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:none;margin-bottom:14px}
+.secPanel h3{font-family:system-ui,sans-serif;font-size:17px;font-weight:750;margin-bottom:10px}
+.listHead h2{font-size:19px;font-weight:750}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 14px;min-height:76px}
+.siteTile{border-radius:14px}
+.iconAct{background:var(--panel2)}
+#form{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:none}
+#form h3{font-family:system-ui,sans-serif}
+details{border-top:1px solid var(--line)}
+summary{font-family:system-ui,sans-serif;font-size:16.5px;font-weight:700}
+summary::after{color:var(--ember)}
+.menu{border-bottom:1px solid rgba(255,255,255,.06)}
+.menu .ic{border:0;background:var(--panel2);color:var(--bone);border-radius:12px;font-family:system-ui,sans-serif}
+.menu.primary{background:var(--ember);border-radius:16px;box-shadow:0 8px 24px rgba(255,74,45,.25)}
+.menu .chev{color:var(--muted)}
+.contaCard{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:none}
+.settingsHead{background:rgba(14,14,16,.97);border-bottom:1px solid var(--line)}
+.settingsHead h2{font-family:system-ui,sans-serif;font-size:24px;font-weight:800;letter-spacing:-.3px}
+.bottomNav{background:rgba(18,18,21,.98);border-top:1px solid var(--line)}
+.bottomNav button.active{background:#26262d;color:var(--bone)}
+.bottomNav button.active svg{color:var(--ember)}
+#batchBar{background:#26262d;border:1px solid var(--line);border-radius:18px}
+.museAvatar{background:#26262d;border:2px solid rgba(255,255,255,.14);color:var(--bone)}
+.empty{border:1px dashed rgba(255,255,255,.16);border-radius:20px;background:var(--panel)}
+.empty .big{color:var(--ember);font-family:system-ui,sans-serif}
+.empty b{font-family:system-ui,sans-serif}
+.pill{border-radius:999px;font-family:system-ui,sans-serif}
+.secScore{font-family:system-ui,sans-serif;color:var(--muted)}
+.tip .dot{border:0;background:var(--panel2)}
+.foot{font-family:system-ui,sans-serif}
+/* cartão compacto do Muse na home */
+.museMini{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+ background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.museMini .museAvatar{width:52px;height:52px;flex-basis:52px;font-size:21px}
+.museMini .mm{flex:1;min-width:0}
+.museMini b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.museMini small{display:block;color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.museMini .chev{color:var(--muted);font-size:22px}
+.syncSteps{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.65}
+.syncSteps b{color:var(--bone)}
+.pairCode{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:4px;
+ text-align:center;background:var(--panel2);border:1px dashed rgba(255,255,255,.22);
+ border-radius:14px;padding:14px;margin:0 0 12px;color:var(--bone)}
+/* v2.6: backup configuravel de verdade */
+#backupSection summary .pill{margin-left:auto}
+.switchRow{min-height:56px;cursor:pointer}
+.switchRow input[type=checkbox]{width:26px;height:26px;flex-basis:26px}
+#backupInterval{min-height:56px;font-size:16px}
+#backupSavedMsg{display:none;color:var(--green);font-weight:700;font-size:14px;
+ background:rgba(127,201,127,.1);border:1px solid rgba(127,201,127,.35);
+ border-radius:12px;padding:12px 14px;margin:4px 0 12px;line-height:1.5}
+#backupSavedMsg.show{display:block}
+.menu:disabled{opacity:.45;cursor:not-allowed}
+.configLabel{font-weight:750;font-size:15px;margin:14px 2px 8px;color:var(--bone)}
 </style></head><body>
 <main>
-<header><span class="logo">baal vault<span>.</span></span><span class="badge">🔒 criptografado</span></header>
 <section id="lock">
-<div id="accountCard" style="text-align:center;padding:8px 0 4px">
-<div id="accountAvatar" class="avatar" style="width:64px;height:64px;flex:none;border-radius:20px;font-size:26px;margin:0 auto 10px;display:flex">b</div>
-<b id="accountName" style="font-size:17px">Sua conta</b>
-<p id="accountHint" class="muted small" style="margin:4px 0 14px">Entre com Google ou e-mail. No aparelho, quem desbloqueia é sua digital.</p>
+<div class="hero"><div class="seal" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none">
+<circle cx="60" cy="62" r="46" stroke="#c9a227" stroke-width="1.5"/>
+<circle cx="60" cy="62" r="39" stroke="#332a24" stroke-width="6"/>
+<circle cx="60" cy="62" r="34" stroke="#e63b2e" stroke-width="1"/>
+<path d="M28 38 C18 22 22 8 34 2 C30 14 34 24 42 30" stroke="#ede4d3" stroke-width="4" stroke-linecap="round"/>
+<path d="M92 38 C102 22 98 8 86 2 C90 14 86 24 78 30" stroke="#ede4d3" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 62 Q60 44 82 62 Q60 80 38 62Z" stroke="#ede4d3" stroke-width="3"/>
+<circle cx="60" cy="62" r="9" fill="#e63b2e"/><circle cx="60" cy="62" r="3.5" fill="#0c0a09"/>
+<path d="M60 84v10M52 94h16" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/>
+</svg></div><div class="eyebrow">VSS Cap · cofre pessoal</div>
+<h1>baal vault<span>.</span></h1>
+<p id="heroSub">Suas senhas protegidas pela sua digital, com backup criptografado no seu Drive.</p></div>
+<div class="card">
+<div class="account"><div id="accountAvatar" class="avatar">b</div>
+<div><b id="accountName">Sua conta</b>
+<p id="accountHint">Crie sua conta em segundos. Sem senha-mestra para decorar.</p></div></div>
+<div id="unlockBox" hidden>
+<button id="bioUnlock" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6.5M9 14c0 3-.7 5.2-2 7M5.5 10.5A8 8 0 0 1 12 4a8 8 0 0 1 8 8c0 1.5-.2 3-.6 4.4M4 12a8 8 0 0 0 .8 3.8M12 14v3c0 1.7-.3 3.2-1 4.6"/></svg>Desbloquear com digital</button>
+<button id="useCodeBtn" hidden>Usar código de acesso</button>
+<div id="codeBox" hidden>
+<input id="unlockCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de acesso (6 a 8 dígitos)">
+<button id="codeUnlock" class="primary">Desbloquear com código</button></div>
+<button id="switchAccount" class="ghost">Não é você? Entrar com outra conta</button>
 </div>
-<button id="bioUnlock" class="primary" hidden>👆 Desbloquear com digital</button>
-<button id="googleSignIn" style="background:#fff;color:#1f1f1f">Entrar com Google</button>
-<div style="display:flex;align-items:center;gap:10px;margin:6px 0 12px"><span style="flex:1;height:1px;background:#2a2a33"></span><span class="muted small">ou com e-mail</span><span style="flex:1;height:1px;background:#2a2a33"></span></div>
-<input id="accountEmail" type="email" autocomplete="email" placeholder="Seu e-mail">
-<button id="emailContinue">Continuar com e-mail</button>
-<button id="otherWay" style="background:none;color:#9a9aa5;font-weight:500">Outra forma de entrar (recuperação)</button>
+<div id="registerBox">
+<button id="googleSignIn"><span class="gmark">G</span> Continuar com Google</button>
+<div class="divider">ou com e-mail</div>
+<input id="accountNameInput" type="text" autocomplete="name" placeholder="Seu nome (para criar a conta)">
+<input id="accountEmail" type="email" autocomplete="username" inputmode="email" placeholder="Seu e-mail">
+<div id="accountErr" class="fieldErr" hidden></div>
+<button id="emailContinue" class="primary">Criar conta</button>
+<p class="muted small" id="registerHint" style="text-align:left;margin:0 0 12px">Ao criar, o cofre nasce protegido pela sua digital e a chave de recuperação é salva no seu Drive automaticamente. Sem senha-mestra para decorar.</p>
+</div>
+<button id="otherWay" class="ghost">Outra forma de entrar (recuperação)</button>
 <div id="legacy" hidden>
-<p class="muted small">Recuperação: senha-mestra, código deste aparelho ou chave de acesso. A criptografia do cofre continua a mesma por baixo.</p>
+<p class="muted small">Recuperação: senha-mestra, código deste aparelho ou chave de acesso salva no seu Drive.</p>
 <input id="master" type="password" autocomplete="current-password" placeholder="Senha-mestra (recuperação)">
-<input id="accessCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de acesso (desbloqueio rápido neste aparelho)">
-<input id="accessKey" type="text" autocomplete="off" placeholder="Chave de acesso (recuperação, formato XXXX-XXXX-…)">
-<button id="unlock" class="primary">Desbloquear</button>
-<button id="create">Criar cofre novo</button>
+<button id="showMaster" class="ghost" type="button" style="padding:4px 0 10px">Mostrar senha-mestra</button>
+<input id="accessCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de acesso deste aparelho">
+<input id="accessKey" type="text" autocomplete="off" placeholder="Chave de acesso (XXXX-XXXX-…)">
+<button id="unlock" class="primary" style="width:100%;margin-bottom:10px">Desbloquear</button>
+<button id="create" style="width:100%">Criar cofre novo</button>
 </div>
+</div>
+<p class="foot">cofre criptografado no aparelho<br>chave de recuperação salva no seu Drive</p>
 </section>
+
 <section id="app" hidden>
-<input id="search" placeholder="Buscar site ou usuário…">
-<div id="list"></div>
-<div class="row"><label class="btn primary">Importar (Google/Samsung/outros)<input id="importFile" type="file" accept=".csv,.json,.spass,.txt,text/csv,application/json,text/plain" hidden></label>
-<button id="newBtn">+ Nova senha</button></div>
-<div class="row"><button id="selectAll">Selecionar todos</button>
-<button id="shareBatch" class="primary">Compartilhar lote selecionado</button></div>
-<div class="row"><button id="exportBtn">Exportar cofre criptografado</button>
-<label class="btn">Abrir arquivo<input id="openFile" type="file" accept=".json,application/json" hidden></label>
+<div class="topbar"><div id="appAvatar" class="avatar">b</div>
+<div class="who"><b id="appAccount">baal vault</b><small>CRIPTOGRAFADO · AES-256</small></div>
+<button id="settingsBtn" class="iconBtn" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
 <button id="lockBtn">Bloquear</button></div>
-<div class="row"><button id="setCode">Definir código de acesso</button><button id="newAccessKey">Nova chave de acesso</button></div>
-<div class="row"><button id="connectDrive" class="primary">Conectar Drive (backup automático)</button><button id="backupDrive">Backup agora no Drive</button></div>
-<p id="driveStatus" class="muted small"></p>
-<div class="row"><button id="disconnectDrive">Desconectar Drive</button><button id="setMaster">Senha-mestra (recuperação)</button><button id="auditBtn">Auditoria</button></div>
-<div class="row"><button id="enrollBio" class="primary">Ativar biometria</button><button id="importPending">Importar salvos do autofill</button></div>
-<div class="row"><button id="setDefault" class="primary">Definir como gerenciador padrão</button><button id="googleImport">Importar do Google</button></div>
-<p class="muted small">Google: o Android não permite ler as senhas do Google Password Manager por login/API, nem exportar passkeys (chaves de acesso ficam presas à conta/aparelho). O caminho oficial é exportar o CSV em passwords.google.com e importar aqui; depois apague o CSV.</p>
-<p id="audit" class="muted small"></p>
+
+<div class="heroCard" id="heroCard"><small>SEU COFRE</small>
+<div class="count" id="itemCount">0 senhas</div>
+<p id="heroStatus">Protegido pela sua digital.</p><button id="heroSecurity">Segurança e backup ›</button></div>
+
+<div id="recoveryCard" class="notice" hidden>
+<b id="recoveryTitle">Salvar no Drive</b>
+<p id="recoveryText">Entre com sua conta Google: a chave de recuperação e o backup criptografado são salvos no Drive automaticamente.</p>
+<button id="recoveryConnect" class="primary">Entrar com Google e salvar no Drive</button></div>
+
+<button id="museMiniCard" class="museMini" type="button">
+<span class="museAvatar" id="museMiniAvatar">?</span>
+<span class="mm"><b id="museMiniName">Seu Muse</b><small id="museMiniStatus">Toque para sincronizar com o seu Muse</small></span>
+<span class="chev">›</span></button>
+<div class="secPanel" id="connectionsPanel"><h3>Conexões</h3>
+<div class="connRow"><div>
+<div class="museHead"><div class="museAvatar" id="museAvatar">?</div>
+<div style="min-width:0"><b id="museDisplayName">Seu Muse</b><small id="museDisplayAddr">Ainda não configurado</small></div></div>
+<p class="status" id="museConnStatus">Sincronize com o seu Muse por link: você manda um pedido, ele responde com um link e o nome, endereço e foto entram sozinhos. Cada usuário sincroniza com o próprio Muse, nunca com o Muse de outra pessoa.</p>
+<ol class="syncSteps">
+<li>Toque em <b>Criar link para meu Muse</b> e envie a mensagem para o seu Muse (chat ou e-mail dele).</li>
+<li>Ele responde com um link <b>baalvault://sync?…</b></li>
+<li>Cole o link abaixo e toque em <b>Sincronizar</b> — ou só toque no link, que o app abre já sincronizando.</li></ol>
+<div id="pairCodeBox" hidden><div class="pairCode" id="pairCodeText"></div></div>
+<button id="createSyncLink" class="primary" style="width:100%;margin-bottom:12px">Criar link para meu Muse</button>
+<textarea id="syncLinkInput" rows="2" placeholder="Cole aqui o link que seu Muse respondeu (baalvault://sync?…)"></textarea>
+<button id="applySyncLink" class="primary" style="width:100%;margin-bottom:6px">Sincronizar com esse link</button>
+<details style="margin-top:8px"><summary style="font-size:15px;padding:12px 2px">Ou configure manualmente</summary><div class="body">
+<input id="museAddress" placeholder="Endereço do seu Muse (e-mail Muse)" autocomplete="off" inputmode="email">
+<input id="museName" placeholder="Nome do seu Muse" autocomplete="off">
+<div class="row" style="margin:0 0 10px"><label class="btn">Importar foto<input id="musePhotoFile" type="file" accept="image/*" hidden></label>
+<button id="saveMuseDest">Salvar meu Muse</button></div>
+<div class="row" style="margin:0"><button id="clearMuseDest">Limpar</button></div>
+</div></details></div>
+<button id="shareBatchHome" class="primary" style="width:100%;margin-top:12px">Enviar lote ao meu Muse</button></div>
+<div class="connRow"><div><b>Teclado baal</b><p class="status" id="keyboardConnStatus">Verificando o teclado neste aparelho…</p></div>
+<div class="row" style="margin:0"><button id="openKeyboardBtn">Abrir teclado</button><button id="keyboardSettingsBtn">Ativar / trocar</button></div></div>
+</div>
+
+<div class="secPanel" id="securityPanel"><h3>Segurança do cofre</h3>
+<div class="secScore" id="securityScore"></div><div id="securityTips"></div></div>
+
+<input id="search" placeholder="Buscar site ou usuário…">
+<div class="listHead" id="listHead"><h2 id="listTitle">Senhas</h2><button id="selectModeBtn" type="button">Selecionar</button></div>
+<div id="list"></div>
+
+<div class="row" id="homeRow"><button id="newBtn" class="primary">＋ Nova senha</button>
+<label class="btn">Importar<input id="importFile" type="file" accept=".csv,.json,.spass,.txt,text/csv,application/json,text/plain" hidden></label></div>
+
 <form id="form" hidden onsubmit="return false">
+<h3 id="formTitle">Nova senha</h3>
 <input id="f-name" placeholder="Nome/site"><input id="f-url" placeholder="URL">
 <input id="f-username" placeholder="Usuário/e-mail">
-<div class="row"><input id="f-password" placeholder="Senha"><button id="gen" type="button">Gerar</button></div>
+<div class="row" style="margin:0 0 12px"><input id="f-password" type="password" autocomplete="new-password" placeholder="Senha" style="margin:0"><button id="showPw" type="button" style="flex:0 0 76px">ver</button><button id="gen" type="button" style="flex:0 0 86px">Gerar</button></div>
+<div class="strength"><i id="pwStrength"></i></div><p class="status" id="pwHint" style="margin-top:-6px"></p>
 <input id="f-note" placeholder="Nota (opcional)">
-<div class="row"><button id="saveItem" class="primary" type="button">Salvar</button><button id="cancel" type="button">Cancelar</button></div>
+<div class="row" style="margin:0 0 10px"><button id="saveItem" class="primary" type="button">Salvar</button><button id="cancel" type="button">Cancelar</button></div>
+<div class="row" style="margin:0"><button id="copyFormPw" type="button">Copiar senha</button><button id="deleteItem" type="button" hidden>Apagar item</button></div>
 </form>
-<p class="muted small">Compartilhar com o baal em lote: marque os itens, aprove uma única vez e gere um arquivo criptografado + código único. Entregue arquivo e código por canais separados. Nunca cole senha no chat.</p>
+
+<details id="importSection"><summary>Importar de apps e navegadores</summary><div class="body">
+<p class="status">O Android não deixa nenhum app ler as senhas de outro. O caminho direto e oficial: abra o app/navegador, exporte ou compartilhe o arquivo <b>para o baal vault</b> — ele chega aqui e você confere a prévia antes de importar. Também funciona pelo botão Importar acima.</p>
+<div id="compatibleApps"><p class="status">Procurando apps compatíveis neste aparelho…</p></div>
+<p class="status" id="importStatus"></p>
+</div></details>
+
+<details id="protectionSection"><summary>Proteção</summary><div class="body">
+<button id="enrollBio" class="menu"><span class="ic"><span>◉</span></span><span class="mt"><b>Biometria</b><small>Desbloquear com digital ou rosto</small></span><span class="chev">›</span></button>
+<button id="setDefault" class="menu"><span class="ic"><span>◆</span></span><span class="mt"><b>Gerenciador padrão</b><small>Preencher senhas nos apps e no navegador</small></span><span class="chev">›</span></button>
+<button id="setCode" class="menu"><span class="ic"><span>#</span></span><span class="mt"><b>Código de acesso</b><small>Desbloqueio rápido só neste aparelho</small></span><span class="chev">›</span></button>
+<button id="newAccessKey" class="menu"><span class="ic"><span>§</span></span><span class="mt"><b>Nova chave de recuperação</b><small>Gera outra e salva no Drive automaticamente</small></span><span class="chev">›</span></button>
+<button id="setMaster" class="menu"><span class="ic"><span>†</span></span><span class="mt"><b>Senha-mestra</b><small>Recuperação, se a digital falhar</small></span><span class="chev">›</span></button>
+</div></details>
+
+<details id="backupSection"><summary>Backup no Google Drive <span class="pill" id="backupPill">configurar</span></summary><div class="body">
+<p class="status" id="driveStatus"></p>
+<p class="status" id="recoveryStatus"></p>
+<p class="configLabel">Configuração do backup automático</p>
+<p class="status" style="margin-top:0">Escolha como o backup roda. Cada mudança salva na hora e aparece a confirmação aqui embaixo — vale mesmo antes de conectar, e passa a valer assim que o Drive conectar.</p>
+<label class="status" for="backupInterval" style="display:block">Frequência do backup</label>
+<select id="backupInterval" aria-label="Frequência do backup automático no Drive">
+<option value="0">Somente manual / ao mudar</option>
+<option value="1">A cada 1 hora</option>
+<option value="6">A cada 6 horas</option>
+<option value="12">A cada 12 horas</option>
+<option value="24">Todo dia</option>
+<option value="72">A cada 3 dias</option>
+<option value="168">Toda semana</option>
+</select>
+<label class="switchRow"><span class="mt"><b>Salvar após cada mudança</b><small>Envia poucos minutos depois de salvar, importar ou apagar</small></span><input type="checkbox" id="backupAfterChanges" checked></label>
+<label class="switchRow"><span class="mt"><b>Somente no Wi-Fi</b><small>Economiza dados móveis no backup periódico</small></span><input type="checkbox" id="backupWifiOnly"></label>
+<p id="backupSavedMsg" role="status"></p>
+<p class="status" id="backupNext"></p>
+<button id="connectDrive" class="menu primary"><span class="ic"><span>▲</span></span><span class="mt"><b id="connectDriveTitle">Entrar com Google</b><small id="connectDriveSub">Conecta o Drive direto, sem gerenciador de arquivos</small></span><span class="chev">›</span></button>
+<button id="connectDriveFolder" class="menu"><span class="ic"><span>▤</span></span><span class="mt"><b id="connectDriveFolderTitle">Escolher pasta manualmente</b><small>Alternativa: seletor de pastas do aparelho</small></span><span class="chev">›</span></button>
+<button id="backupDrive" class="menu"><span class="ic"><span>↻</span></span><span class="mt"><b>Salvar e verificar agora</b><small>Envia e confere o arquivo no Drive por hash</small></span><span class="chev">›</span></button>
+<button id="verifyDrive" class="menu"><span class="ic"><span>✓</span></span><span class="mt"><b>Verificar backup no Drive</b><small>Lê o arquivo do Drive e compara com este cofre</small></span><span class="chev">›</span></button>
+<button id="disconnectDrive" class="menu"><span class="ic"><span>✕</span></span><span class="mt"><b>Desconectar</b><small>Para o backup automático</small></span><span class="chev">›</span></button>
+</div></details>
+
+<details id="shareSection"><summary>Compartilhar e arquivos</summary><div class="body">
+<button id="selectAll" class="menu"><span class="ic"><span>✓</span></span><span class="mt"><b>Selecionar todos</b><small>Para compartilhar em lote</small></span><span class="chev">›</span></button>
+<button id="shareBatch" class="menu"><span class="ic"><span>▣</span></span><span class="mt"><b>Compartilhar lote</b><small>Um arquivo criptografado, uma aprovação</small></span><span class="chev">›</span></button>
+<button id="exportBtn" class="menu"><span class="ic"><span>↓</span></span><span class="mt"><b>Exportar cofre</b><small>Arquivo criptografado</small></span><span class="chev">›</span></button>
+<label class="menu"><span class="ic"><span>▤</span></span><span class="mt"><b>Abrir arquivo</b><small>Backup ou lote recebido</small></span><span class="chev">›</span><input id="openFile" type="file" accept=".json,application/json" hidden></label>
+<button id="importPending" class="menu"><span class="ic"><span>◆</span></span><span class="mt"><b>Importar do autofill</b><small>Senhas salvas ao entrar nos apps</small></span><span class="chev">›</span></button>
+<button id="googleImport" class="menu"><span class="ic"><span>G</span></span><span class="mt"><b>Importar do Google</b><small>Exportar do Google Passwords e importar</small></span><span class="chev">›</span></button>
+<button id="auditBtn" class="menu"><span class="ic"><span>?</span></span><span class="mt"><b>Auditoria</b><small>Senhas curtas ou reutilizadas</small></span><span class="chev">›</span></button>
+<p class="status" id="audit"></p>
+<p class="status">Compartilhar com o seu Muse: configure o destino em Conexões, marque os itens e aprove uma única vez. Arquivo e código vão por canais separados; nunca cole senha no chat. Passkeys do Google/Samsung não são exportáveis pela plataforma.</p>
+</div></details>
+<div id="settings" hidden>
+<div class="settingsHead"><button id="settingsBack" class="iconBtn" aria-label="Voltar ao cofre" title="Voltar ao cofre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Voltar</button><h2>Configurações</h2></div>
+<div class="contaCard">
+<div class="account" style="margin:0;padding:0;border:0"><div id="settingsAvatar" class="avatar">b</div>
+<div><b id="settingsAccount">Sua conta</b><p id="settingsProvider">Conta neste aparelho</p></div></div>
+<p class="status" id="linkGoogleStatus" style="margin-top:12px"></p>
+<button id="linkGoogleBtn" class="primary">Vincular conta Google</button>
+<p class="muted small" style="margin:10px 0 0">Criou a conta com e-mail? Vincule o Google quando quiser: o backup e a chave de recuperação passam a salvar no Drive dessa conta, sem recriar o cofre.</p>
+</div>
+<div id="settingsBody"></div>
+</div>
+
+<div id="batchBar"><b id="batchCount">0 selecionado(s)</b>
+<button id="batchAll" type="button">Todas</button>
+<button id="batchCancel">Cancelar</button>
+<button id="batchSend" class="primary">Enviar lote</button></div>
+<nav class="bottomNav" aria-label="Navegação principal">
+<button id="navHome" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Cofre</button>
+<button id="navNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nova senha</button>
+<button id="navSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Configurações</button>
+</nav>
 </section></main><script>'use strict';
 const ITER=600000;
 const enc=new TextEncoder(), dec=new TextDecoder();
@@ -136,20 +531,83 @@ async function resealVaultV2(vault,obj,vaultKeyBytes){
  const data=await encryptWithVaultKey(obj,vaultKeyBytes);
  return {...vault,...data,updatedAt:new Date().toISOString()};
 }
+function passwordScore(pw){
+ pw=pw||'';let sc=0;
+ if(pw.length>=8)sc++; if(pw.length>=12)sc++; if(pw.length>=16)sc++;
+ if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))sc++;
+ if(/\d/.test(pw))sc++; if(/[^A-Za-z0-9]/.test(pw))sc++;
+ if(/^(123|abc|senha|password|qwerty)/i.test(pw))sc=Math.max(0,sc-2);
+ return Math.min(sc,6);
+}
 function auditItems(items){
- const seen=new Map();let weak=0,reused=0,old=0;
- for(const i of items){if((i.password||'').length<12)weak++;seen.set(i.password,(seen.get(i.password)||0)+1)}
- for(const i of items)if(seen.get(i.password)>1)reused++;
- return {total:items.length,weak,reused};
+ const seen=new Map();let weak=0,reused=0,noUser=0;
+ for(const i of items){if(i.password&&passwordScore(i.password)<4)weak++;
+  if(i.password)seen.set(i.password,(seen.get(i.password)||0)+1);
+  if(i.password&&!i.username)noUser++}
+ for(const i of items)if(i.password&&seen.get(i.password)>1)reused++;
+ return {total:items.length,weak,reused,noUser};
+}
+function itemKey(i){return [(i.name||'').trim().toLowerCase(),
+ (i.url||'').trim().toLowerCase().replace(/\/$/,''),
+ (i.username||'').trim().toLowerCase(),i.password||''].join('|')}
+function dedupeImport(existing,incoming){
+ const keys=new Set(existing.map(itemKey));const fresh=[];let duplicates=0;
+ for(const i of incoming){const k=itemKey(i);
+  if(keys.has(k)){duplicates++;continue} keys.add(k);fresh.push(i)}
+ return {fresh,duplicates};
 }
 function backupDue(lastISO,now=new Date()){if(!lastISO)return true;return now-new Date(lastISO)>=24*3600*1000}
 
+
+const BRAND_NAMES={'google.com':'Google','accounts.google.com':'Google','gmail.com':'Gmail',
+'youtube.com':'YouTube','github.com':'GitHub','gitlab.com':'GitLab','microsoft.com':'Microsoft',
+'live.com':'Microsoft','outlook.com':'Outlook','apple.com':'Apple','icloud.com':'iCloud',
+'amazon.com':'Amazon','amazon.com.br':'Amazon','netflix.com':'Netflix','spotify.com':'Spotify',
+'instagram.com':'Instagram','facebook.com':'Facebook','meta.com':'Meta','whatsapp.com':'WhatsApp',
+'twitter.com':'X','x.com':'X','linkedin.com':'LinkedIn','twitch.tv':'Twitch','discord.com':'Discord',
+'telegram.org':'Telegram','paypal.com':'PayPal','mercadolivre.com.br':'Mercado Livre',
+'mercadopago.com.br':'Mercado Pago','nubank.com.br':'Nubank','itau.com.br':'Itaú',
+'bradesco.com.br':'Bradesco','santander.com.br':'Santander','bb.com.br':'Banco do Brasil',
+'caixa.gov.br':'Caixa','gov.br':'Gov.br','lovable.dev':'Lovable','vercel.com':'Vercel',
+'cloudflare.com':'Cloudflare','stripe.com':'Stripe','openai.com':'OpenAI','chatgpt.com':'ChatGPT',
+'claude.ai':'Claude','muse.ai':'Muse','samsung.com':'Samsung','shopee.com.br':'Shopee',
+'aliexpress.com':'AliExpress','ebay.com':'eBay','reddit.com':'Reddit','pinterest.com':'Pinterest',
+'tiktok.com':'TikTok','kwai.com':'Kwai','ifood.com.br':'iFood','uber.com':'Uber','99app.com':'99',
+'globo.com':'Globo','uol.com.br':'UOL','terra.com.br':'Terra','zoom.us':'Zoom','notion.so':'Notion',
+'figma.com':'Figma','canva.com':'Canva','dropbox.com':'Dropbox','adobe.com':'Adobe'};
+function domainOf(item){
+ let u=String((item&&item.url)||'').trim();
+ if(!u&&item&&(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(String(item.name||'').trim())||/^https?:\/\//i.test(String(item.name||'').trim())))u=item.name.trim();
+ if(!u)return'';
+ try{return new URL(u.includes('://')?u:'https://'+u).hostname.replace(/^www\./,'').toLowerCase()}
+ catch(e){return u.replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'').toLowerCase()}
+}
+function prettySiteName(item){
+ const raw=String((item&&item.name)||'').trim();
+ const dom=domainOf(item);
+ const looksUrl=/^(https?:\/\/|www\.)/i.test(raw)||/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(raw);
+ const looksPackage=/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$/.test(raw)&&!/\.(com|com\.br|net|org|io|dev|app|ai|gov\.br)$/i.test(raw);
+ if(raw&&raw!=='Sem nome'&&!looksUrl&&!looksPackage)return raw;
+ if(dom){
+  if(BRAND_NAMES[dom])return BRAND_NAMES[dom];
+  const parts=dom.split('.');
+  const core=parts.length>2&&['com','net','org','gov'].includes(parts[parts.length-2])
+    ?parts[parts.length-3]:parts[parts.length-2]||parts[0];
+  if(BRAND_NAMES[core+'.com'])return BRAND_NAMES[core+'.com'];
+  return core.charAt(0).toUpperCase()+core.slice(1);
+ }
+ if(looksPackage){const last=raw.split('.').pop();return last.charAt(0).toUpperCase()+last.slice(1)}
+ return raw||'Sem nome';
+}
 function parseCSV(text){
+ text=text.replace(/^\uFEFF/,'');
+ const firstLine=text.split('\n')[0]||'';
+ const delim=(firstLine.split(';').length>firstLine.split(',').length)?';':',';
  const rows=[];let row=[],cell='',q=false;
  for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
   if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
   else if(c==='"')q=true;
-  else if(c===','){row.push(cell);cell=''}
+  else if(c===delim){row.push(cell);cell=''}
   else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}
   else cell+=c}
  if(cell||row.length){row.push(cell.replace(/\r$/,''));rows.push(row)}
@@ -157,25 +615,31 @@ function parseCSV(text){
 }
 function importCSV(text){
  const rows=parseCSV(text); if(!rows.length)return[];
- const head=rows[0].map(h=>h.trim().toLowerCase());
- const idx=n=>head.indexOf(n);
- const hasHeader=head.includes('password')||head.includes('username');
+ const head=rows[0].map(h=>h.trim().toLowerCase().replace(/[\s_-]+/g,''));
+ const alias={name:['name','title','site','sitename','account','service'],
+  url:['url','website','siteurl','origin','originurl','host','domain','webaddress','loginurl'],
+  username:['username','login','email','user','userid','accountname','loginusername'],
+  password:['password','pass','senha','loginpassword'],
+  note:['note','notes','comment','memo','extra']};
+ const col=k=>{for(const a of alias[k]){const i=head.indexOf(a);if(i>=0)return i}return -1};
+ const hasHeader=col('password')>=0||col('username')>=0;
  const data=hasHeader?rows.slice(1):rows;
- return data.map(r=>({
-  id:crypto.randomUUID(),
-  name:(hasHeader?r[idx('name')]||r[idx('title')]||r[idx('url')]:r[0])||'Sem nome',
-  url:(hasHeader?r[idx('url')]||r[idx('website')]||'':r[1]||''),
-  username:(hasHeader?r[idx('username')]||r[idx('login')]||r[idx('email')]||'':r[2]||''),
-  password:(hasHeader?r[idx('password')]||'':r[3]||''),
-  note:(hasHeader?r[idx('note')]||r[idx('notes')]||'':r[4]||'')
- })).filter(x=>x.password||x.username);
+ const get=(r,k,fb)=>{const i=col(k);return (hasHeader?(i>=0?r[i]:''):r[fb])||''};
+ return data.map(r=>{
+  const url=get(r,'url',1).trim();
+  let name=get(r,'name',0).trim();
+  name=prettySiteName({name,url})
+  return {id:crypto.randomUUID(),name,url,
+   username:get(r,'username',2).trim(),password:get(r,'password',3),
+   note:get(r,'note',4).trim()};
+ }).filter(x=>x.password||x.username);
 }
 function generatePassword(len=20){
  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*-_=+';
  const a=crypto.getRandomValues(new Uint32Array(len));
  return [...a].map(x=>chars[x%chars.length]).join('');
 }
-if(typeof module!=='undefined') module.exports={encryptJSON,decryptJSON,parseCSV,importCSV,generatePassword,createVaultV2,openVaultV2,resealVaultV2,wrapKey,unwrapKey,toB32,fromB32,auditItems,backupDue};
+if(typeof module!=='undefined'&&typeof importJSONUniversal!=='undefined') module.exports={encryptJSON,decryptJSON,parseCSV,importCSV,generatePassword,createVaultV2,openVaultV2,resealVaultV2,wrapKey,unwrapKey,toB32,fromB32,auditItems,backupDue,passwordScore,dedupeImport,itemKey,importJSONUniversal,importOtpAuth};
 
 
 /* Importadores: Samsung Pass .spass, Bitwarden/Proton/Dashlane JSON,
@@ -219,7 +683,7 @@ async function importSpass(text,password){
 function importJSONUniversal(text){
  const j=JSON.parse(text);const out=[];
  const push=(name,url,username,password,note)=>out.push({id:crypto.randomUUID(),
-  name:name||url||'Sem nome',url:url||'',username:username||'',password:password||'',note:note||''});
+  name:prettySiteName({name,url}),url:url||'',username:username||'',password:password||'',note:note||''});
  if(Array.isArray(j.items)){ // Bitwarden
   for(const it of j.items){if(it.login)push(it.name,(it.login.uris||[])[0]?.uri,it.login.username,it.login.password,
    [it.notes||'',it.login.totp?('TOTP: '+it.login.totp):''].filter(Boolean).join(' '));
@@ -261,45 +725,206 @@ async function importUniversal(file){
 /* UI */
 if(typeof document!=='undefined'){
  let master='',items=[],editing=null,vaultKeyBytes=null,vaultObj=null,lastActivity=Date.now();
+ let authMode=null,autoBioTried=false;
+ const selectedIds=new Set();
  const $=id=>document.getElementById(id);
  const native=()=>window.AndroidVault||null;
  function driveInfo(){try{return native()?JSON.parse(AndroidVault.driveStatus()):null}catch(e){return null}}
  function savedAccount(){const d=driveInfo();if(d&&d.account)return{email:d.account,provider:d.provider||'email'};try{return JSON.parse(localStorage.getItem('baal-account')||'null')}catch(e){return null}}
  function saveAccount(email,provider){localStorage.setItem('baal-account',JSON.stringify({email,provider}));if(native())AndroidVault.setAccount(email,provider);paintAccount()}
+ function vaultWraps(){try{return (JSON.parse(localStorage.getItem('baal-vault')||'{}').wraps)||{}}catch(e){return{}}}
  function paintAccount(){const a=savedAccount();const d=driveInfo();
-  if(a&&a.email){$('accountName').textContent=a.email;$('accountAvatar').textContent=a.email[0].toUpperCase();
-   $('accountHint').textContent=(a.provider==='google'?'Conta Google conectada. ':'Conta neste aparelho. ')+'Toque na digital para desbloquear.';
-   $('accountEmail').value=a.email}
   const hasVault=!!localStorage.getItem('baal-vault');
-  $('bioUnlock').hidden=!(hasVault&&d&&d.biometric)}
+  const nm=(localStorage.getItem('baal-account-name')||'').trim();
+  if(!authMode)authMode=hasVault?'unlock':'register';
+  if(!hasVault)authMode='register';
+  const unlockMode=hasVault&&authMode==='unlock';
+  $('lock').classList.toggle('unlock',unlockMode);
+  $('unlockBox').hidden=!unlockMode;
+  $('registerBox').hidden=unlockMode;
+  $('heroSub').textContent=unlockMode?'Bem-vindo de volta. Desbloqueie seu cofre para continuar.'
+   :'Suas senhas protegidas pela sua digital, com backup criptografado no seu Drive.';
+  if(a&&a.email){$('accountName').textContent=nm||a.email;
+   $('accountAvatar').textContent=(nm||a.email)[0].toUpperCase();
+   $('appAccount').textContent=nm?nm+' · '+a.email:a.email;
+   $('appAvatar').textContent=(nm||a.email)[0].toUpperCase();
+   $('settingsAccount').textContent=nm||a.email;
+   $('settingsAvatar').textContent=(nm||a.email)[0].toUpperCase();
+   $('accountEmail').value=a.email}
+  else{$('accountName').textContent=unlockMode?'Seu cofre':'Sua conta'}
+  const googleLinked=!!(d&&d.mode==='oauth'&&a&&a.provider==='google');
+  $('settingsProvider').textContent=googleLinked?('Google vinculado · '+a.email)
+   :a&&a.email?('Conta por e-mail · '+a.email):'Conta neste aparelho';
+  $('linkGoogleStatus').innerHTML=googleLinked
+   ?'<span class="verified">✓ Conta Google vinculada.</span> Backup e chave de recuperação salvam no Drive dela.'
+   :'Conta Google ainda não vinculada. Sem ela, o backup automático no Drive não roda.';
+  const lg=$('linkGoogleBtn');
+  lg.textContent=googleLinked?'Trocar conta Google vinculada':'Vincular conta Google';
+  $('accountHint').textContent=unlockMode
+   ?((a&&a.email?a.email+' · ':'')+(d&&d.biometric?'Toque para desbloquear com sua digital.':'Desbloqueie pela recuperação e ative a digital.'))
+   :hasVault?'Entre com sua conta para desbloquear o cofre deste aparelho.'
+   :'Crie sua conta em segundos. Sem senha-mestra para decorar.';
+  if(nm&&$('accountNameInput'))$('accountNameInput').value=nm;
+  $('accountNameInput').hidden=hasVault;
+  $('registerHint').hidden=hasVault;
+  $('emailContinue').textContent=hasVault?'Continuar':'Criar conta';
+  $('bioUnlock').hidden=!(d&&d.biometric);
+  $('useCodeBtn').hidden=!vaultWraps().code;
+  if(unlockMode&&!(d&&d.biometric)&&!vaultWraps().code)$('legacy').hidden=false;
+ }
+ let rotatingRecovery=false;
+ function backupIntervalLabel(h){return{0:'manual / ao mudar',1:'a cada 1 hora',6:'a cada 6 horas',12:'a cada 12 horas',24:'todo dia',72:'a cada 3 dias',168:'toda semana'}[h]||'todo dia'}
  window.refreshDriveStatus=function(){const d=driveInfo();paintAccount();const el=$('driveStatus');if(!el)return;
   if(!d){el.textContent='Backup automático no Drive: disponível no app Android.';return}
-  el.textContent=d.connected?('✅ Drive conectado'+(d.mode==='oauth'?' pela conta Google':' (pasta escolhida)')+'. Backup automático diário ativo'+(d.lastBackup?'. Último: '+d.lastBackup:'')+(d.error?'. Último erro: '+d.error:''))
-   :'Drive não conectado: toque em Conectar Drive e escolha a pasta do cofre no seu Google Drive uma única vez.'};
+  const verifiedTxt=d.backupVerified?(' ✓ Verificado no Drive em '+d.backupVerified
+    +(d.backupSize?' · '+d.backupSize:'')+(d.backupHash?' · hash '+d.backupHash+'…':'')
+    +' · arquivo baal-vault-backup.json (o conteúdo lido de volta é idêntico a este cofre).'):'';
+  el.innerHTML=d.connected?('Drive conectado'+(d.mode==='oauth'?' pela conta Google':' (pasta escolhida)')
+    +'. Backup automático ativo'+(d.lastBackup?'. Último envio: '+d.lastBackup:'')
+    +(d.error?'. Último erro: '+d.error:'')+'<span class="verified">'+escapeHtml(verifiedTxt)+'</span>')
+   :'Drive ainda não conectado. Vincule sua conta Google em Configurações e o backup passa a ser automático e verificado.';
+  if(d.recoverySaved)localStorage.setItem('baal-recovery-state','saved');
+  const rs=$('recoveryStatus'),card=$('recoveryCard');
+  if(rs)rs.textContent=d.recoverySaved?('Chave de recuperação salva no Drive'+(d.recoveryWhen?' em '+d.recoveryWhen:'')+(d.recoveryMode==='oauth'?' (pasta oculta do app, só sua conta Google acessa)':' (arquivo na pasta escolhida do Drive)')+'.')
+   :d.recoveryPending?('Chave de recuperação gerada e guardada criptografada neste aparelho, aguardando o Drive.'+(d.recoveryError?' Último erro: '+d.recoveryError:''))
+   :'Chave de recuperação ainda não salva no Drive.';
+  if(card){const unlocked=!$('app').hidden;
+   card.hidden=!(unlocked&&!d.recoverySaved);
+   card.classList.toggle('ok',!!d.recoveryPending&&d.connected);
+   if(!d.connected){$('recoveryTitle').textContent='Salvar no Drive automaticamente';
+    $('recoveryText').textContent='Entre com sua conta Google uma única vez: chave de recuperação e backup são salvos no Drive automaticamente, todo dia e a cada mudança.';
+    $('recoveryConnect').hidden=false}
+   else if(d.recoveryPending){$('recoveryTitle').textContent='Salvando no Drive…';
+    $('recoveryText').textContent='A chave de recuperação já foi gerada e está sendo salva no seu Drive.';$('recoveryConnect').hidden=true}
+   else{$('recoveryTitle').textContent='Chave de recuperação';
+    $('recoveryText').textContent='Gerando uma nova chave e salvando no seu Drive automaticamente. A chave anterior deixa de funcionar.';$('recoveryConnect').hidden=true}}
+  const iv=$('backupInterval');
+  if(iv&&d&&d.backupIntervalHours!==undefined){
+   // Never overwrite the controls while the user is configuring them:
+   // the periodic status refresh used to snap toggles back.
+   const configuring=Date.now()<(window.__scheduleDirtyUntil||0);
+   if(!configuring&&document.activeElement!==iv)iv.value=String(d.backupIntervalHours);
+   if(!configuring){
+    $('backupWifiOnly').checked=!!d.backupWifiOnly;
+    $('backupAfterChanges').checked=d.backupAfterChanges!==false;}
+   const label=backupIntervalLabel(d.backupIntervalHours);
+   const nextTxt=d.nextBackupAt?(' Próximo por volta de '
+     +new Date(d.nextBackupAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.'):'';
+   const jobTxt=d.connected&&d.backupIntervalHours>0
+     ?(d.backupJobScheduled?' Agendamento ativo no Android.':' ⚠ Agendamento não registrado no Android.'):'';
+   $('backupNext').textContent=d.connected?('Backup automático: '+label+(d.backupAfterChanges!==false?' + após mudanças':'')+(d.backupWifiOnly?' · somente Wi-Fi':'')+(d.lastBackup?'. Último envio: '+d.lastBackup+'.':'. Ainda sem envio registrado.')+nextTxt+jobTxt+(d.scheduleError?' '+d.scheduleError:'')+(d.error?' Erro: '+d.error:''))
+    :'Drive ainda não conectado: a configuração acima já fica salva e passa a valer assim que você entrar com o Google. Frequência escolhida: '+label+'.';
+   // Buttons follow the real state instead of always saying the same thing.
+   const pill=$('backupPill');
+   if(pill){pill.textContent=d.connected?label:'configurar';
+    pill.classList.toggle('on',!!d.connected)}
+   $('connectDriveTitle').textContent=d.connected&&d.mode==='oauth'
+     ?'Conta Google conectada':'Entrar com Google';
+   $('connectDriveSub').textContent=d.connected&&d.mode==='oauth'
+     ?'Toque para salvar e verificar o backup agora'
+     :'Conecta o Drive direto, sem gerenciador de arquivos';
+   $('connectDriveFolderTitle').textContent=d.connected&&d.mode==='saf'
+     ?'Trocar pasta do Drive':'Escolher pasta manualmente';
+   $('backupDrive').disabled=!d.connected;
+   $('verifyDrive').disabled=!d.connected;
+   $('disconnectDrive').disabled=!d.connected;
+  }
+  refreshSecurity();
+  const hs=$('heroStatus');
+  if(hs)hs.textContent=d.backupVerified?('✓ Backup verificado no Drive · '+d.backupVerified+(d.backupSize?' · '+d.backupSize:''))
+   :d.recoverySaved&&d.connected?'Digital ativa · backup e chave de recuperação no Drive'
+   :d.connected?'Digital ativa · backup automático no Drive':'Protegido pela sua digital.';
+  ensureRecoveryKey(d)};
+ function handRecoveryKey(accessKey){
+  const a=savedAccount();
+  const payload=JSON.stringify({format:'baal-vault-recovery',version:1,
+   account:a?a.email:'',recoveryKey:accessKey,createdAt:new Date().toISOString(),
+   warning:'Quem tiver esta chave e o backup do cofre abre suas senhas. Mantenha sua conta Google protegida com verificação em duas etapas.'},null,2);
+  localStorage.setItem('baal-recovery-state','pending');
+  if(native())AndroidVault.saveRecoveryKey(payload);
+  else{download('baal-vault-recovery.json',payload);localStorage.setItem('baal-recovery-state','saved')}
+  refreshDriveStatus()}
+ async function rotateRecoveryKey(){
+  if(rotatingRecovery||!vaultKeyBytes||!vaultObj)return;rotatingRecovery=true;
+  try{const bytes=randomKeyBytes();
+   vaultObj.wraps.accessKey=await wrapKey(vaultKeyBytes,b64(bytes));
+   localStorage.setItem('baal-vault',JSON.stringify(vaultObj));
+   if(native())AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');
+   handRecoveryKey(toB32(bytes));
+  }finally{rotatingRecovery=false}}
+ function ensureRecoveryKey(d){
+  d=d||driveInfo();if(!d||!vaultKeyBytes||!vaultObj||$('app').hidden)return;
+  if(d.connected&&!d.recoverySaved&&!d.recoveryPending)rotateRecoveryKey()}
  window.onBiometricKey=async b64key=>{try{const raw=localStorage.getItem('baal-vault');if(!raw){alert('Nenhum cofre neste aparelho ainda.');return}
   vaultObj=JSON.parse(raw);vaultKeyBytes=unb64(b64key);
   items=(await decryptWithVaultKey(vaultObj,vaultKeyBytes)).items||[];
-  $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus()}catch(e){alert('Digital não abriu este cofre. Use outra forma de entrar e reative a biometria.')}};
- window.onGoogleAccount=async email=>{if(!email)return;saveAccount(email,'google');refreshDriveStatus();
+  afterUnlock(false)}catch(e){alert('Digital não abriu este cofre. Use outra forma de entrar e reative a biometria.')}};
+ function afterUnlock(offerBiometric){
+  let renamed=false;
+  items=items.map(i=>{const n=prettySiteName(i);
+   if(n&&n!==i.name){renamed=true;return{...i,name:n}}return i});
+  if(renamed)saveLocal().catch(()=>{});
+  $('lock').hidden=true;$('app').hidden=false;showSettings(false);render();refreshDriveStatus();renderCompatibleApps();checkPendingImport();applyPendingSyncLink();
+  const d=driveInfo();
+  if(offerBiometric&&native()&&vaultKeyBytes&&!(d&&d.biometric)){
+   if(confirm('Ativar desbloqueio por digital para entrar pela sua conta?'))AndroidVault.enrollBiometric(b64(vaultKeyBytes))}}
+ window.onGoogleAccount=async email=>{if(!email)return;const wasUnlocked=!$('app').hidden;
+  saveAccount(email,'google');refreshDriveStatus();
+  if(wasUnlocked){alert('Conta Google vinculada: '+email+'. Salvando e verificando o backup no Drive agora.');
+   if(native())AndroidVault.backupDriveNow();return}
   if(!localStorage.getItem('baal-vault')){await createAccountVault()}
-  else{const d=driveInfo();if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
-   else{$('legacy').hidden=false;alert('Conta Google conectada: '+email+'. Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho.')}}};
+  else{authMode='unlock';paintAccount();const d=driveInfo();
+   if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
+   else{$('legacy').hidden=false;alert('Conta Google vinculada: '+email+'. Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho.')}}};
  async function createAccountVault(){items=[];vaultObj=null;master=generatePassword(32);await saveLocal();
-  $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus();
-  if(native()){alert('Cofre criado para sua conta. Agora confirme sua digital para desbloquear nas próximas vezes.');AndroidVault.enrollBiometric(b64(vaultKeyBytes))}}
- const saveLocal=async()=>{if(vaultObj&&vaultKeyBytes){vaultObj=await resealVaultV2(vaultObj,{items},vaultKeyBytes)}else{const r=await createVaultV2({items},master);vaultObj=r.vault;vaultKeyBytes=r.vaultKeyBytes;prompt('CHAVE DE ACESSO (guarde fora do aparelho, mostrada uma vez):',r.accessKey)}localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(window.AndroidVault)AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');maybeDailyBackup()};
+  afterUnlock(false);
+  if(native()){alert('Conta criada! A chave de recuperação é salva no seu Drive automaticamente. Agora confirme sua digital para entrar nas próximas vezes.');AndroidVault.enrollBiometric(b64(vaultKeyBytes))}}
+ const saveLocal=async()=>{let newAccessKey=null;if(vaultObj&&vaultKeyBytes){vaultObj=await resealVaultV2(vaultObj,{items},vaultKeyBytes)}else{const r=await createVaultV2({items},master);vaultObj=r.vault;vaultKeyBytes=r.vaultKeyBytes;newAccessKey=r.accessKey}localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(window.AndroidVault)AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');if(newAccessKey)handRecoveryKey(newAccessKey);maybeDailyBackup()};
  const maybeDailyBackup=()=>{const d=driveInfo();if(d&&d.connected)return;if(native())return;const last=localStorage.getItem('baal-vault-last-backup');if(backupDue(last)&&confirm('Backup diário: baixar agora o cofre criptografado para guardar no Drive?')){download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString())}};
  const download=(name,text)=>{if(window.AndroidVault){AndroidVault.saveFile(name,text)}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}};
+ const TILE_COLORS=['#b3392b','#8a5a19','#3f6212','#16697a','#5b4a8a','#8a2d5a','#2456a6','#6d4c2f'];
+ function tileColor(seed){let h=0;for(const c of String(seed||'?'))h=(h*31+c.charCodeAt(0))>>>0;return TILE_COLORS[h%TILE_COLORS.length]}
  function render(){
+  refreshSecurity();
   const q=$('search').value.toLowerCase();
-  $('list').innerHTML=items.filter(i=>(i.name+i.url+i.username).toLowerCase().includes(q)).map(i=>`
-   <div class="item"><input type="checkbox" class="sel" value="${i.id}" aria-label="Selecionar ${escapeHtml(i.name)}"><span class="avatar">${(i.name[0]||'?').toUpperCase()}</span>
-   <span class="meta"><b>${escapeHtml(i.name)}</b><small>${escapeHtml(i.username)}</small></span>
-   <span class="dots">••••••••</span>
-   <button data-act="show" data-id="${i.id}" title="Mostrar">👁️</button>
-   <button data-act="copy" data-id="${i.id}" title="Copiar senha">⧉</button>
-   <button data-act="edit" data-id="${i.id}" title="Editar">✎</button>
-   <button data-act="del" data-id="${i.id}" title="Excluir">🗑</button></div>`).join('')||'<p class="muted">Nenhum item.</p>';
+  $('itemCount').textContent=items.length+(items.length===1?' senha':' senhas');
+  const visible=items
+   .map(i=>({...i,_name:prettySiteName(i),_dom:domainOf(i)}))
+   .filter(i=>(i._name+' '+i._dom+' '+(i.url||'')+' '+(i.username||'')).toLowerCase().includes(q))
+   .sort((a,b)=>a._name.localeCompare(b._name,'pt-BR'));
+  $('listTitle').textContent='Senhas ('+visible.length+')';
+  $('list').innerHTML=visible.map(i=>`
+   <div class="item" data-open="${i.id}" role="button" tabindex="0" aria-label="Abrir ${escapeHtml(i._name)}">
+   <input type="checkbox" class="sel" value="${i.id}" ${selectedIds.has(i.id)?'checked':''} aria-label="Selecionar ${escapeHtml(i._name)}">
+   <span class="siteTile" style="background:${tileColor(i._dom||i._name)}">${escapeHtml((i._name[0]||'?').toUpperCase())}</span>
+   <span class="meta"><b>${escapeHtml(i._name)}</b>
+   <small>${escapeHtml([i._dom,i.username].filter(Boolean).join(' · ')||'sem usuário')}</small>
+   <span class="pwLine" data-pw="${i.id}">••••••••</span></span>
+   <button class="iconAct" data-act="show" data-id="${i.id}" title="Mostrar senha" aria-label="Mostrar senha de ${escapeHtml(i._name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
+   <button class="iconAct" data-act="copy" data-id="${i.id}" title="Copiar senha" aria-label="Copiar senha de ${escapeHtml(i._name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+   </div>`).join('')||(items.length?'<p class="muted" style="text-align:center;padding:18px">Nada encontrado para essa busca.</p>'
+    :'<div class="empty"><div class="big">§</div><b>Seu cofre está vazio</b>Importe suas senhas do Google/Samsung ou adicione a primeira.<div class="row" style="margin:16px 0 0"><button id="emptyImport" class="primary" type="button">Importar senhas</button><button id="emptyNew" type="button">Nova senha</button></div></div>');
+  const ei=$('emptyImport'),en=$('emptyNew');
+  if(ei)ei.onclick=()=>$('importFile').click();
+  if(en)en.onclick=()=>$('newBtn').click();
+  updateBatchBar();
+ }
+ function updateBatchBar(){
+  const n=selectedIds.size;
+  const el=$('batchCount');if(el)el.textContent=n+' de '+items.length+' selecionado(s)';
+  const all=$('batchAll');if(all)all.textContent=(items.length&&n>=items.length)?'Limpar':'Todas';
+ }
+ function selectAllItems(){
+  if(items.length&&selectedIds.size>=items.length)selectedIds.clear();
+  else items.forEach(i=>selectedIds.add(i.id));
+  document.querySelectorAll('.sel').forEach(b=>b.checked=selectedIds.has(b.value));
+  updateBatchBar();
+ }
+ function setSelecting(on){
+  document.body.classList.toggle('selecting',on);
+  $('selectModeBtn').textContent=on?'Concluir':'Selecionar';
+  if(!on){selectedIds.clear();document.querySelectorAll('.sel:checked').forEach(b=>b.checked=false)}
+  updateBatchBar();
  }
  const escapeHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function unlock(create){
@@ -323,52 +948,342 @@ if(typeof document!=='undefined'){
     if(master.length<10){alert('Senha-mestra: mínimo 10 caracteres.');return}
     items=[];vaultObj=null;await saveLocal();
    }
-   $('lock').hidden=true;$('app').hidden=false;render();showAudit();refreshDriveStatus();
-   const d=driveInfo();if(native()&&vaultKeyBytes&&!(d&&d.biometric)){
-    if(confirm('Ativar desbloqueio por digital para entrar pela sua conta?'))AndroidVault.enrollBiometric(b64(vaultKeyBytes))}
+   afterUnlock(true)
   }catch(e){
    if(code){const t=+(localStorage.getItem('baal-vault-code-tries')||0)+1;localStorage.setItem('baal-vault-code-tries',String(t));if(t>=5&&vaultObj){delete vaultObj.wraps.code;localStorage.setItem('baal-vault',JSON.stringify(vaultObj));alert('Código de acesso desativado após 5 tentativas. Use senha-mestra ou chave de acesso.');return}}
    alert('Credencial incorreta ou cofre inválido.');
   }
  }
- function showAudit(){const a=auditItems(items);const el=$('audit');if(el)el.textContent='Auditoria: '+a.total+' itens · '+a.weak+' senha(s) curta(s) · '+a.reused+' reutilizada(s).'}
+ function showAudit(){refreshSecurity()}
+ function refreshSecurity(){
+  const panel=$('securityPanel');if(!panel)return;
+  const d=driveInfo();const a=auditItems(items);
+  const hasCode=!!(vaultObj&&vaultObj.wraps&&vaultObj.wraps.code);
+  const tips=[];
+  const add=(state,title,desc,btn,act)=>tips.push({state,title,desc,btn,act});
+  add(d&&d.biometric?'ok':'warn','Desbloqueio por digital',
+   d&&d.biometric?'Ativo neste aparelho.':'Ative para entrar pela conta, sem digitar senha.',
+   d&&d.biometric?'':'Ativar','enrollBio');
+  add(d&&d.connected?'ok':'warn','Backup automático no Drive',
+   d&&d.connected?('Conectado'+(d.lastBackup?' · último envio '+d.lastBackup:' · aguardando primeiro envio')+'.'):'Sem backup, perder o aparelho pode significar perder o cofre.',
+   d&&d.connected?'Salvar agora':'Conectar',d&&d.connected?'backupDrive':'connectDrive');
+  add(d&&d.recoverySaved?'ok':(d&&d.recoveryPending?'warn':'bad'),'Chave de recuperação no Drive',
+   d&&d.recoverySaved?'Salva automaticamente na sua conta Google.':d&&d.recoveryPending?'Gerada, aguardando o Drive conectar.':'Ainda não salva. Conecte o Drive para salvar automaticamente.',
+   d&&d.recoverySaved?'':'Salvar',d&&d.connected?'backupDrive':'connectDrive');
+  add(d&&d.autofillDefault?'ok':'warn','Gerenciador padrão do Android',
+   d&&d.autofillDefault?'O baal vault preenche senhas nos apps e navegadores.':'Defina para preencher e salvar senhas direto nos apps.',
+   d&&d.autofillDefault?'':'Definir','setDefault');
+  add(hasCode?'ok':'warn','Código de acesso deste aparelho',
+   hasCode?'Ativo como plano B rápido.':'Opcional: desbloqueio rápido se a digital falhar.',
+   hasCode?'Trocar':'Criar','setCode');
+  if(a.total)add(a.weak?'bad':'ok','Senhas fracas',
+   a.weak?a.weak+' senha(s) abaixo do padrão (12+ caracteres, mistura de tipos). Toque para ver e reforçar.':'Nenhuma senha fraca detectada.',
+   a.weak?'Ver fracas':'','weak');
+  if(a.total)add(a.reused?'bad':'ok','Senhas reutilizadas',
+   a.reused?a.reused+' item(ns) compartilham a mesma senha. Se uma vazar, todas caem.':'Nenhuma reutilização detectada.',
+   a.reused?'Ver repetidas':'','reused');
+  const ok=tips.filter(t=>t.state==='ok').length;
+  $('securityScore').textContent=ok+' DE '+tips.length+' PROTEÇÕES ATIVAS · ATUALIZA A CADA MUDANÇA';
+  $('securityTips').innerHTML=tips.map(t=>
+   '<div class="tip '+t.state+'"><span class="dot"><span>'+(t.state==='ok'?'✓':t.state==='warn'?'!':'✕')+'</span></span>'
+   +'<span class="mt"><b>'+escapeHtml(t.title)+'</b><small>'+escapeHtml(t.desc)+'</small></span>'
+   +(t.btn?'<button data-tip="'+t.act+'">'+escapeHtml(t.btn)+'</button>':'')+'</div>').join('');
+  const el=$('audit');
+  if(el)el.textContent='Auditoria: '+a.total+' itens · '+a.weak+' senha(s) fraca(s) · '+a.reused+' reutilizada(s) · '+a.noUser+' sem usuário.';
+ }
  $('unlock').onclick=()=>unlock(false);
  $('create').onclick=()=>{if(localStorage.getItem('baal-vault')&&!confirm('Já existe cofre local. Criar novo apaga o local. Continuar?'))return;unlock(true)};
  $('lockBtn').onclick=()=>location.reload();
  $('search').oninput=render;
  $('gen').onclick=()=>{$('f-password').value=generatePassword(20)};
- $('newBtn').onclick=()=>{editing=null;['name','url','username','password','note'].forEach(f=>$('f-'+f).value='');$('form').hidden=false};
+ $('newBtn').onclick=()=>{editing=null;$('formTitle').textContent='Nova senha';['name','url','username','password','note'].forEach(f=>$('f-'+f).value='');$('deleteItem').hidden=true;$('form').hidden=false;$('form').scrollIntoView({behavior:'smooth',block:'start'})};
  $('cancel').onclick=()=>$('form').hidden=true;
  $('saveItem').onclick=async()=>{
-  const it={id:editing||crypto.randomUUID(),name:$('f-name').value.trim(),url:$('f-url').value.trim(),username:$('f-username').value.trim(),password:$('f-password').value,note:$('f-note').value};
-  if(!it.name||!it.password){alert('Nome e senha são obrigatórios.');return}
-  items=editing?items.map(x=>x.id===editing?it:x):[...items,it];
-  await saveLocal();$('form').hidden=true;render();
+  const btn=$('saveItem');if(btn.disabled)return;
+  let url=$('f-url').value.trim();
+  if(url&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(url))url='https://'+url;
+  const now=new Date().toISOString();
+  const prev=editing?items.find(x=>x.id===editing):null;
+  const it={id:editing||crypto.randomUUID(),name:$('f-name').value.trim(),url,
+   username:$('f-username').value.trim(),password:$('f-password').value,
+   note:$('f-note').value.trim(),createdAt:prev&&prev.createdAt?prev.createdAt:now,updatedAt:now};
+  if(!it.name)it.name=prettySiteName(it);
+  if(!it.name||it.name==='Sem nome'){alert('Dê um nome ao item (ex.: Instagram, banco, e-mail) ou informe a URL.');$('f-name').focus();return}
+  if(!it.password){alert('A senha é obrigatória. Use Gerar para criar uma forte.');$('f-password').focus();return}
+  const dup=items.some(x=>x.id!==it.id&&itemKey(x)===itemKey(it));
+  if(dup&&!confirm('Já existe um item igual (mesmo nome, usuário e senha). Salvar mesmo assim?'))return;
+  if(passwordScore(it.password)<4&&!confirm('Esta senha é fraca. Salvar mesmo assim? O ideal: 12+ caracteres com letras, números e símbolo — ou toque em Gerar.'))return;
+  btn.disabled=true;btn.textContent='Salvando…';
+  try{items=editing?items.map(x=>x.id===editing?it:x):[...items,it];
+   await saveLocal();$('form').hidden=true;render();
+  }catch(e){alert('Não salvou: '+(e.message||e))}
+  finally{btn.disabled=false;btn.textContent='Salvar'}
  };
+ function openItem(it){
+  editing=it.id;$('formTitle').textContent=prettySiteName(it);
+  ['name','url','username','password','note'].forEach(f=>$('f-'+f).value=it[f]||'');
+  if(!$('f-name').value||$('f-name').value==='Sem nome')$('f-name').value=prettySiteName(it);
+  $('deleteItem').hidden=false;$('form').hidden=false;
+  $('form').scrollIntoView({behavior:'smooth',block:'start'});paintStrength();
+ }
  $('list').onclick=async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const it=items.find(x=>x.id===b.dataset.id);if(!it)return;
-  if(b.dataset.act==='show')alert(it.name+'\nUsuário: '+it.username+'\nSenha: '+it.password);
-  if(b.dataset.act==='copy'){await (window.AndroidVault?AndroidVault.copyText(it.password):navigator.clipboard.writeText(it.password));alert('Senha copiada. Será limpa da área de transferência em 30s.');setTimeout(()=>{if(window.AndroidVault)AndroidVault.copyText('');else navigator.clipboard.writeText('').catch(()=>{})},30000)}
-  if(b.dataset.act==='del'&&confirm('Excluir '+it.name+'?')){items=items.filter(x=>x.id!==it.id);await saveLocal();render()}
-  if(b.dataset.act==='edit'){editing=it.id;['name','url','username','password','note'].forEach(f=>$('f-'+f).value=it[f]||'');$('form').hidden=false}
+  const box=e.target.closest('.sel');
+  if(box){box.checked?selectedIds.add(box.value):selectedIds.delete(box.value);updateBatchBar();return}
+  if(document.body.classList.contains('selecting')){
+   const r=e.target.closest('[data-open]');if(!r)return;
+   const id=r.dataset.open;
+   selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id);
+   const cb=r.querySelector('.sel');if(cb)cb.checked=selectedIds.has(id);
+   updateBatchBar();return}
+  const b=e.target.closest('button[data-act]');
+  const row=e.target.closest('[data-open]');
+  const id=b?b.dataset.id:(row?row.dataset.open:null);
+  const it=items.find(x=>x.id===id);if(!it)return;
+  if(!b){openItem(it);return}
+  if(b.dataset.act==='show'){const el=document.querySelector('[data-pw="'+it.id+'"]');
+   if(el){const showing=el.dataset.showing==='1';
+    el.textContent=showing?'••••••••':it.password;el.dataset.showing=showing?'0':'1';
+    el.style.letterSpacing=showing?'2px':'0';b.title=showing?'Mostrar senha':'Ocultar senha';
+    if(!showing)setTimeout(()=>{if(el.dataset.showing==='1'){el.textContent='••••••••';el.dataset.showing='0'}},15000)}}
+  if(b.dataset.act==='copy'){await (window.AndroidVault?AndroidVault.copyText(it.password):navigator.clipboard.writeText(it.password));b.title='Copiada ✓';setTimeout(()=>b.title='Copiar senha',1600);setTimeout(()=>{if(window.AndroidVault)AndroidVault.copyText('');else navigator.clipboard.writeText('').catch(()=>{})},30000)}
  };
+ $('list').addEventListener('change',e=>{if(e.target.classList.contains('sel')){e.target.checked?selectedIds.add(e.target.value):selectedIds.delete(e.target.value);updateBatchBar()}});
+ wireSelect();
+ function wireSelect(){
+  $('selectModeBtn').onclick=()=>setSelecting(!document.body.classList.contains('selecting'));
+  $('batchCancel').onclick=()=>setSelecting(false);
+  $('batchAll').onclick=selectAllItems;
+  $('batchSend').onclick=()=>$('shareBatch').click();
+ }
+ let importing=false;
+ async function doImport(imported,sourceName){
+  if(importing)return;
+  if(!imported||!imported.length){alert('Nenhuma senha reconhecida em '+(sourceName||'arquivo')+'. Confira se exportou no formato CSV/JSON do app ou navegador.');return}
+  const {fresh,duplicates}=dedupeImport(items,imported);
+  const msg='Prévia da importação ('+(sourceName||'arquivo')+'):\n\n'
+   +'• '+imported.length+' item(ns) lido(s)\n'
+   +'• '+fresh.length+' novo(s) para importar\n'
+   +'• '+duplicates+' duplicado(s) já no cofre (ignorados)\n\n'
+   +'Importar os novos agora? O arquivo original continua em texto aberto: apague-o depois.';
+  if(!fresh.length){alert(msg+'\n\nNada novo para importar.');return}
+  if(!confirm(msg))return;
+  importing=true;
+  try{const now=new Date().toISOString();
+   items=[...items,...fresh.map(i=>({...i,createdAt:i.createdAt||now,updatedAt:now}))];
+   await saveLocal();render();
+   $('importStatus').textContent=fresh.length+' item(ns) importado(s) de '+(sourceName||'arquivo')+' e criptografado(s). '+(duplicates?duplicates+' duplicado(s) ignorado(s). ':'')+'Apague o arquivo exportado.';
+   alert(fresh.length+' item(ns) importado(s) e criptografados.'+(duplicates?' '+duplicates+' duplicado(s) ignorado(s).':''));
+  }catch(e){alert('Importação falhou sem alterar o cofre: '+(e.message||e))}
+  finally{importing=false}
+ }
  $('importFile').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const imported=await importUniversal(f);
-  if(!confirm('Importar '+imported.length+' itens? O CSV original continua em texto aberto: apague-o depois.'))return;
-  items=[...items,...imported];await saveLocal();render();alert(imported.length+' itens importados e criptografados.');
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  try{await doImport(await importUniversal(f),f.name)}
+  catch(err){if(String(err.message||err)!=='cancelado')
+   alert('Não consegui importar '+f.name+': '+(err.message||err)+'\nConfira o formato (CSV/JSON/.spass) e tente de novo.')}
  };
- $('selectAll').onclick=()=>{const boxes=[...document.querySelectorAll('.sel')];const target=boxes.some(b=>!b.checked);boxes.forEach(b=>b.checked=target)};
+ window.onPendingImport=()=>{if(!$('app').hidden)checkPendingImport()};
+ async function checkPendingImport(){
+  if(!native()||!AndroidVault.getPendingImport)return;
+  let raw='';try{raw=AndroidVault.getPendingImport()}catch(e){}
+  if(!raw)return;
+  try{const p=JSON.parse(raw);
+   const fake={name:p.name||'compartilhado',text:async()=>p.text||''};
+   await doImport(await importUniversal(fake),p.name);
+  }catch(err){alert('Arquivo compartilhado não importado: '+(err.message||err))}
+ }
+ const SOURCE_STEPS={
+  'com.android.chrome':'Google Passwords → Exportar senhas → compartilhar/salvar e importar aqui',
+  'com.microsoft.emmx':'Edge → Configurações → Senhas → Exportar senhas (CSV)',
+  'org.mozilla.firefox':'Firefox (computador) → Senhas → Exportar logins (CSV); no celular, compartilhe o arquivo para cá',
+  'com.brave.browser':'Brave → Configurações → Senhas → Exportar senhas',
+  'com.opera.browser':'Opera → Configurações → Senhas → Exportar',
+  'com.sec.android.app.sbrowser':'Samsung Internet → Senhas → Exportar',
+  'com.samsung.android.spay':'Samsung Wallet/Pass → Configurações → Importar e exportar (.spass)',
+  'com.x8bit.bitwarden':'Bitwarden → Configurações → Exportar cofre (JSON)',
+  'com.onepassword.android':'1Password (computador/web) → Exportar (CSV)',
+  'com.lastpass.lpandroid':'LastPass (web) → Opções avançadas → Exportar (CSV)',
+  'proton.android.pass':'Proton Pass → Configurações → Exportar (JSON)',
+  'com.dashlane':'Dashlane → Configurações → Exportar (CSV/JSON)',
+  'com.azure.authenticator':'Authenticator não exporta códigos; senhas migraram para o Edge (exportar CSV lá)'};
+ function renderCompatibleApps(){
+  const box=$('compatibleApps');if(!box)return;
+  let apps=[];
+  try{apps=native()&&AndroidVault.compatibleApps?JSON.parse(AndroidVault.compatibleApps()):[]}catch(e){}
+  if(!apps.length){box.innerHTML='<p class="status">Lista de apps disponível no app Android. Pelo botão Importar, qualquer CSV/JSON de navegador ou gerenciador funciona.</p>';return}
+  const sorted=[...apps].sort((a,b)=>(b.installed-a.installed)||a.name.localeCompare(b.name));
+  box.innerHTML=sorted.map(a=>'<div class="srcRow"><span class="mt"><b>'+escapeHtml(a.name)+'</b><small>'
+   +escapeHtml(SOURCE_STEPS[a.pkg]||'Exporte e compartilhe o arquivo para o baal vault')+'</small></span>'
+   +'<span class="pill'+(a.installed?' on':'')+'">'+(a.installed?'INSTALADO':'NÃO INSTALADO')+'</span>'
+   +(a.installed?'<button data-openapp="'+escapeHtml(a.pkg)+'">Abrir</button>':'')+'</div>').join('');
+ }
+ $('compatibleApps').onclick=e=>{const b=e.target.closest('[data-openapp]');if(!b)return;
+  $('importStatus').textContent='Exporte no app e compartilhe o arquivo para o baal vault, ou volte e toque em Importar para escolher o arquivo.';
+  if(native()&&AndroidVault.openCompatibleApp)AndroidVault.openCompatibleApp(b.dataset.openapp)};
+ function refreshConnections(){
+  const el=$('keyboardConnStatus'); if(!el)return;
+  if(!(native()&&AndroidVault.keyboardStatus)){el.textContent='Ponte com o teclado funciona no app Android: campo de senha abre o vault para digital e preenche sozinho.';return}
+  try{const k=JSON.parse(AndroidVault.keyboardStatus());
+   el.textContent=!k.installed?'Teclado baal não instalado neste aparelho. Instale o baal-teclado.apk para autopreencher senhas deste cofre.'
+    :k.isDefault?'Conectado e ativo como teclado atual (v'+k.version+'). Campo de senha abre o vault para digital e preenche automaticamente; só entrega após conferir pacote e assinatura do teclado.'
+    :'Instalado (v'+k.version+'), mas não é o teclado atual. Toque em Ativar / trocar e escolha o baal keyboard.';
+  }catch(e){el.textContent='Não consegui verificar o teclado agora.'}
+ }
+ function museDest(){try{return JSON.parse(localStorage.getItem('muse-destination')||'null')}catch(e){return null}}
+ function paintMuseDest(){const d=museDest();const n=$('museName'),a=$('museAddress'),st=$('museConnStatus');if(!n)return;
+  const av=$('museAvatar');
+  if(d){
+   if(document.activeElement!==n)n.value=d.name||'';
+   if(document.activeElement!==a)a.value=d.address||'';
+   $('museDisplayName').textContent=d.name||'Seu Muse';
+   $('museDisplayAddr').textContent=d.address||'';
+   av.innerHTML=d.photo?'<img alt="Foto do seu Muse" src="'+d.photo+'">'
+     :escapeHtml(((d.name||d.address||'?')[0]||'?').toUpperCase());
+   st.textContent='Destino configurado: '+(d.name||'seu Muse')+(d.address?' · '+d.address:'')+'. O lote vai somente para o seu Muse. Código único por canal separado, nunca junto do arquivo.';
+  }else{
+   $('museDisplayName').textContent='Seu Muse';
+   $('museDisplayAddr').textContent='Ainda não configurado';
+   av.textContent='?';
+   st.textContent='Nenhum Muse sincronizado ainda. Crie o link abaixo e envie para o seu Muse. Nenhum destino vem pré-configurado.';
+  }
+  const miniAv=$('museMiniAvatar');
+  if(miniAv){
+   miniAv.innerHTML=(d&&d.photo)?'<img alt="" src="'+d.photo+'">'
+    :escapeHtml((((d&&(d.name||d.address))||'?')[0]||'?').toUpperCase());
+   $('museMiniName').textContent=(d&&d.name)||'Seu Muse';
+   $('museMiniStatus').textContent=d&&d.address?('Sincronizado · '+d.address)
+    :d?'Sincronizado neste aparelho':'Toque para sincronizar com o seu Muse';
+  }}
+ function saveMuseDestFromFields(photo){
+  const prev=museDest()||{};
+  const name=$('museName').value.trim(),address=$('museAddress').value.trim();
+  localStorage.setItem('muse-destination',JSON.stringify(
+   {name,address,photo:photo!==undefined?photo:(prev.photo||'')}));
+  paintMuseDest();
+ }
+ window.onMusePhotoResult=function(ok,data,suggestedName){
+  if(suggestedName&&!$('museName').value.trim())$('museName').value=suggestedName;
+  if(ok&&data){saveMuseDestFromFields(data);
+   $('museConnStatus').textContent='Sincronizado: nome, endereço e foto do seu Muse salvos neste aparelho.'}
+  else{$('museConnStatus').textContent='Sincronizado: nome e endereço salvos. A foto do link não baixou; importe da galeria em \'Ou configure manualmente\' se quiser.'}
+ };
+ // --- Sincronização por link com o Muse do próprio usuário ---
+ // 1) O app gera um código de pareamento e uma mensagem pronta para o
+ //    usuário enviar ao Muse dele. 2) O Muse responde com
+ //    baalvault://sync?code=..&name=..&address=..&photo=..
+ // 3) Colar/tocar no link sincroniza nome, endereço e foto. Sem servidor,
+ //    sem foto pública inventada, sem destino
+ //    pré-configurado.
+ function parseSyncLink(text){
+  const m=String(text||'').match(/baalvault:\/\/sync\?[^\s"'<>]+/i);
+  if(!m)return null;
+  try{const u=new URL(m[0]);
+   const name=(u.searchParams.get('name')||'').trim().slice(0,60);
+   const address=(u.searchParams.get('address')||'').trim().slice(0,120);
+   const photo=(u.searchParams.get('photo')||'').trim();
+   const code=(u.searchParams.get('code')||'').trim().toUpperCase();
+   if(!name&&!address)return null;
+   return {name,address,code,
+    photo:/^https:\/\//i.test(photo)?photo:''};
+  }catch(e){return null}
+ }
+ function applySyncLink(text,fromDeepLink){
+  const parsed=parseSyncLink(text);
+  if(!parsed){alert('Link de sincronização inválido. Ele precisa começar com baalvault://sync? e trazer nome ou endereço do seu Muse.');return false}
+  if($('app').hidden){localStorage.setItem('pending-sync-link',String(text));
+   alert('Link recebido. Desbloqueie o cofre que a sincronização com seu Muse termina sozinha.');return true}
+  let pending=null;try{pending=JSON.parse(localStorage.getItem('muse-pairing')||'null')}catch(e){}
+  if(pending&&pending.code&&parsed.code&&parsed.code!==pending.code){
+   if(!confirm('O código deste link ('+parsed.code+') é diferente do código que você gerou ('+pending.code+'). Sincronizar mesmo assim?'))return false}
+  $('museName').value=parsed.name;
+  $('museAddress').value=parsed.address;
+  localStorage.removeItem('muse-pairing');
+  $('pairCodeBox').hidden=true;
+  saveMuseDestFromFields();
+  showSettings(true);
+  const panel=$('connectionsPanel');if(panel)panel.scrollIntoView({behavior:'smooth'});
+  if(parsed.photo&&native()&&AndroidVault.fetchPhotoUrl){
+   $('museConnStatus').textContent='Sincronizado: '+(parsed.name||'seu Muse')+'. Baixando a foto do link…';
+   AndroidVault.fetchPhotoUrl(parsed.photo);
+  }else{
+   $('museConnStatus').textContent='Sincronizado: '+(parsed.name||'seu Muse')
+    +(parsed.address?' · '+parsed.address:'')+'. Nome e endereço salvos neste aparelho.'
+    +(parsed.photo?'':' Sem foto no link: importe da galeria se quiser.');
+  }
+  return true;
+ }
+ window.onSyncLink=function(url){applySyncLink(url,true)};
+ function applyPendingSyncLink(){
+  const t=localStorage.getItem('pending-sync-link');
+  if(t&&!$('app').hidden){localStorage.removeItem('pending-sync-link');applySyncLink(t,true)}
+ }
+ $('createSyncLink').onclick=()=>{
+  const alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes=crypto.getRandomValues(new Uint8Array(6));
+  const code=[...bytes].map(b=>alphabet[b%alphabet.length]).join('');
+  localStorage.setItem('muse-pairing',JSON.stringify({code,createdAt:Date.now()}));
+  $('pairCodeText').textContent=code;
+  $('pairCodeBox').hidden=false;
+  const msg='Oi! Quero sincronizar meu baal vault com você. Responda só com um link neste formato exato, preenchendo seu nome, seu e-mail Muse e a URL pública da sua foto (se não tiver foto pública, deixe photo vazio):\n\n'
+   +'baalvault://sync?code='+code+'&name=SEU_NOME&address=SEU_EMAIL_MUSE&photo=URL_PUBLICA_DA_SUA_FOTO\n\n'
+   +'Código de pareamento: '+code;
+  if(native()&&AndroidVault.shareText)AndroidVault.shareText('Sincronizar baal vault com meu Muse',msg);
+  else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>alert('Mensagem copiada. Envie para o seu Muse e cole a resposta dele aqui.'));
+  $('museConnStatus').textContent='Envie a mensagem para o seu Muse. Quando ele responder com o link, cole abaixo e toque em Sincronizar.';
+ };
+ $('applySyncLink').onclick=()=>{
+  const t=$('syncLinkInput').value.trim();
+  if(!t){alert('Cole o link que seu Muse respondeu (baalvault://sync?…).');$('syncLinkInput').focus();return}
+  if(applySyncLink(t,false))$('syncLinkInput').value='';
+ };
+ $('museMiniCard').onclick=()=>{showSettings(true);
+  const panel=$('connectionsPanel');if(panel)setTimeout(()=>panel.scrollIntoView({behavior:'smooth'}),60)};
+ $('musePhotoFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const img=new Image();
+  img.onload=()=>{const size=256,c=document.createElement('canvas');
+   c.width=size;c.height=size;const ctx=c.getContext('2d');
+   const side=Math.min(img.width,img.height);
+   ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+   URL.revokeObjectURL(img.src);
+   saveMuseDestFromFields(c.toDataURL('image/jpeg',0.85));
+   $('museConnStatus').textContent='Foto importada e salva neste aparelho.'};
+  img.onerror=()=>alert('Não li essa imagem. Escolha outra foto.');
+  img.src=URL.createObjectURL(f)};
+ $('saveMuseDest').onclick=()=>{const name=$('museName').value.trim(),address=$('museAddress').value.trim();
+  if(!name&&!address){alert('Informe ao menos o nome ou o endereço do seu Muse.');return}
+  if(address&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)){alert('Endereço do Muse inválido. Confira o e-mail.');return}
+  saveMuseDestFromFields();alert('Seu Muse foi salvo neste aparelho. Os próximos lotes vão para ele.')};
+ $('clearMuseDest').onclick=()=>{localStorage.removeItem('muse-destination');paintMuseDest()};
+ paintMuseDest();
+ $('shareBatchHome').onclick=()=>{
+  if(!items.length){alert('Seu cofre está vazio. Importe ou adicione senhas antes de enviar o lote.');return}
+  if(!selectedIds.size){
+   setSelecting(true);
+   selectAllItems();
+   $('listHead').scrollIntoView({behavior:'smooth'});
+   return}
+  $('shareBatch').click()};
+ $('openKeyboardBtn').onclick=()=>{if(native()&&AndroidVault.openKeyboardApp)AndroidVault.openKeyboardApp();else alert('Disponível no app Android.')};
+ $('keyboardSettingsBtn').onclick=()=>{if(native()&&AndroidVault.openKeyboardSettings)AndroidVault.openKeyboardSettings();else alert('Disponível no app Android.')};
+ setInterval(refreshConnections,15000);refreshConnections();
+ $('selectAll').onclick=()=>{showSettings(false);setSelecting(true);if(selectedIds.size<items.length)selectAllItems();$('listHead').scrollIntoView({behavior:'smooth'})};
  $('shareBatch').onclick=async()=>{
-  const ids=new Set([...document.querySelectorAll('.sel:checked')].map(b=>b.value));
-  const selected=items.filter(i=>ids.has(i.id));
+  const selected=items.filter(i=>selectedIds.has(i.id));
   if(!selected.length){alert('Selecione ao menos um item para o lote.');return}
-  if(!confirm('Aprovar compartilhamento em lote de '+selected.length+' item(ns)? Será gerado UM arquivo criptografado e UM código único mostrado uma vez.'))return;
+  const dest=museDest();
+  if(!dest||(!dest.name&&!dest.address)){alert('Configure primeiro o seu Muse em Conexões. O lote não é enviado para nenhum destino pré-configurado.');document.getElementById('connectionsPanel').scrollIntoView({behavior:'smooth'});return}
+  const destLabel=(dest.name||'seu Muse')+(dest.address?' ('+dest.address+')':'');
+  if(!confirm('Enviar lote de '+selected.length+' item(ns) para '+destLabel+'? Será gerado UM arquivo criptografado e UM código único mostrado uma vez.'))return;
   const code=generatePassword(24);
-  const packet=await encryptJSON({sharedItems:selected,sharedAt:new Date().toISOString()},code);
-  download('baal-share-lote-'+selected.length+'-itens.json',JSON.stringify(packet,null,2));
+  const packet=await encryptJSON({sharedItems:selected,sharedAt:new Date().toISOString(),recipient:{name:dest.name||'',address:dest.address||''}},code);
+  const packetJson=JSON.stringify(packet,null,2);
+  if(native()&&AndroidVault.shareBatch)AndroidVault.shareBatch('muse-share-lote-'+selected.length+'-itens.json',packetJson,dest.name||'',dest.address||'');
+  else download('muse-share-lote-'+selected.length+'-itens.json',packetJson);
   prompt('Código único deste lote. Entregue por canal separado do arquivo:',code);
+  setSelecting(false);showSettings(false);render();
+  $('listHead').scrollIntoView({behavior:'smooth'});
  };
  $('exportBtn').onclick=async()=>{await saveLocal();download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString())};
  $('openFile').onchange=async e=>{
@@ -378,29 +1293,145 @@ if(typeof document!=='undefined'){
  };
 
  const wire=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
- wire('setCode',async()=>{const code=prompt('Código de acesso numérico (6 a 8 dígitos), só para desbloqueio rápido neste aparelho:');if(!code)return;if(!/^\d{6,8}$/.test(code)){alert('Use 6 a 8 dígitos.');return}let pepper=localStorage.getItem('baal-vault-pepper');if(!pepper){pepper=b64(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem('baal-vault-pepper',pepper)}vaultObj.wraps.code=await wrapKey(vaultKeyBytes,code+pepper);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));alert('Código de acesso ativado neste aparelho. Desativa após 5 tentativas erradas.')});
- wire('newAccessKey',async()=>{if(!confirm('Gerar nova chave de acesso? A anterior deixa de funcionar.'))return;const bytes=randomKeyBytes();vaultObj.wraps.accessKey=await wrapKey(vaultKeyBytes,b64(bytes));localStorage.setItem('baal-vault',JSON.stringify(vaultObj));prompt('NOVA CHAVE DE ACESSO (guarde fora do aparelho):',toB32(bytes))});
+ wire('setCode',async()=>{const code=prompt('Código de acesso numérico (6 a 8 dígitos), só para desbloqueio rápido neste aparelho:');if(!code)return;if(!/^\d{6,8}$/.test(code)){alert('Use 6 a 8 dígitos.');return}let pepper=localStorage.getItem('baal-vault-pepper');if(!pepper){pepper=b64(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem('baal-vault-pepper',pepper)}vaultObj.wraps.code=await wrapKey(vaultKeyBytes,code+pepper);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));refreshSecurity();alert('Código de acesso ativado neste aparelho. Desativa após 5 tentativas erradas.')});
+ wire('newAccessKey',async()=>{if(!confirm('Gerar nova chave de recuperação? A anterior deixa de funcionar e a nova é salva no Drive automaticamente.'))return;await rotateRecoveryKey();const d=driveInfo();alert(d&&d.connected?'Nova chave gerada e sendo salva no seu Drive.':'Nova chave gerada. Conecte o Drive para ela ser salva automaticamente.')});
  wire('backupDrive',async()=>{await saveLocal();if(native()){AndroidVault.backupDriveNow();return}download('baal-vault-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(vaultObj,null,2));localStorage.setItem('baal-vault-last-backup',new Date().toISOString());alert('Backup criptografado baixado. Suba o arquivo para a pasta do cofre no seu Drive. Com o Drive conectado, o backup é automático todo dia e após mudanças.')});
  wire('auditBtn',showAudit);
 wire('enrollBio',()=>{if(!vaultKeyBytes){alert('Desbloqueie o cofre primeiro.');return}if(window.AndroidVault)AndroidVault.enrollBiometric(b64(vaultKeyBytes));else alert('Disponível no app Android.')});
 wire('importPending',async()=>{if(!window.AndroidVault){alert('Disponível no app Android.');return}const raw=AndroidVault.getPendingSaves();const list=JSON.parse(raw||'[]');if(!list.length){alert('Nada pendente do autofill.');return}if(!confirm('Importar '+list.length+' credencial(is) salva(s) pelo autofill?'))return;items=[...items,...list.map(x=>({id:crypto.randomUUID(),...x,note:''}))];await saveLocal();AndroidVault.clearPendingSaves();render();alert(list.length+' importado(s).')});wire('setDefault',()=>{if(window.AndroidVault)AndroidVault.requestAutofillDefault();else alert('Disponível no app Android.')});wire('googleImport',()=>{if(window.AndroidVault)AndroidVault.openGoogleExport();else window.open('https://passwords.google.com/options','_blank')});
  wire('bioUnlock',()=>{if(native())AndroidVault.biometricUnlock();else alert('Digital disponível no app Android.')});
  wire('googleSignIn',()=>{if(native())AndroidVault.signInGoogle();else alert('Entrada com Google disponível no app Android.')});
- wire('emailContinue',async()=>{const email=$('accountEmail').value.trim().toLowerCase();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('Digite um e-mail válido.');return}
+ let accountBusy=false;
+ function accountError(msg){const el=$('accountErr');el.hidden=!msg;el.textContent=msg||'';
+  $('accountEmail').classList.toggle('invalid',!!msg)}
+ wire('emailContinue',async()=>{
+  if(accountBusy)return;
+  const email=$('accountEmail').value.trim().toLowerCase();
+  const name=($('accountNameInput')?$('accountNameInput').value:'').trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){
+   accountError('Digite um e-mail válido, ex.: voce@exemplo.com');$('accountEmail').focus();return}
+  accountError('');
   const a=savedAccount();
-  if(a&&a.email&&a.email!==email&&localStorage.getItem('baal-vault')&&!confirm('Este aparelho tem o cofre de '+a.email+'. Continuar como '+email+' mesmo assim?'))return;
-  saveAccount(email,'email');
-  if(!localStorage.getItem('baal-vault')){await createAccountVault();return}
-  const d=driveInfo();
-  if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
-  else{$('legacy').hidden=false;alert('Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho. Depois a entrada é conta + digital.')}});
+  if(a&&a.email&&a.email!==email&&localStorage.getItem('baal-vault')
+   &&!confirm('Este aparelho tem o cofre de '+a.email+'. Continuar como '+email+' mesmo assim? O cofre atual não é apagado, mas a digital pode não abrir para outra conta.'))return;
+  accountBusy=true;const btn=$('emailContinue');btn.disabled=true;
+  btn.textContent=localStorage.getItem('baal-vault')?'Entrando…':'Criando sua conta…';
+  try{
+   if(name)localStorage.setItem('baal-account-name',name);
+   saveAccount(email,'email');
+   if(!localStorage.getItem('baal-vault')){await createAccountVault();return}
+   const d=driveInfo();
+   if(d&&d.biometric&&native())AndroidVault.biometricUnlock();
+   else{$('legacy').hidden=false;
+    alert('Conta reconhecida. Desbloqueie uma vez pela recuperação para ativar a digital neste aparelho. Depois a entrada é conta + digital.')}
+  }catch(e){accountError('Não consegui continuar: '+(e.message||e))}
+  finally{accountBusy=false;btn.disabled=false;paintAccount()}
+ });
+ $('accountEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('emailContinue').click()});
+ if($('accountNameInput'))$('accountNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('accountEmail').focus()});
+ $('accountEmail').addEventListener('input',()=>accountError(''));
+ wire('showMaster',()=>{const i=$('master');const show=i.type==='password';
+  i.type=show?'text':'password';$('showMaster').textContent=show?'Ocultar senha-mestra':'Mostrar senha-mestra'});
  wire('otherWay',()=>{$('legacy').hidden=!$('legacy').hidden});
  wire('connectDrive',()=>{if(native())AndroidVault.connectDrive();else alert('Disponível no app Android.')});
+ wire('recoveryConnect',()=>{if(native())AndroidVault.connectDrive();else alert('Disponível no app Android.')});
  wire('disconnectDrive',()=>{if(!confirm('Desconectar o backup automático do Drive? O arquivo já enviado continua lá.'))return;if(native())AndroidVault.disconnectDrive();setTimeout(refreshDriveStatus,300)});
- wire('setMaster',async()=>{const m=prompt('Nova senha-mestra de recuperação (mín. 10 caracteres). Ela não é a tela de entrada, é o plano B se a digital falhar:');if(!m)return;if(m.length<10){alert('Mínimo 10 caracteres.');return}vaultObj.wraps.master=await wrapKey(vaultKeyBytes,m);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(native())AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');alert('Senha-mestra de recuperação atualizada.')});
+ wire('setMaster',async()=>{const m=prompt('Nova senha-mestra de recuperação (mín. 10 caracteres). Ela não é a tela de entrada, é o plano B se a digital falhar:');if(!m)return;if(m.length<10){alert('Mínimo 10 caracteres.');return}vaultObj.wraps.master=await wrapKey(vaultKeyBytes,m);localStorage.setItem('baal-vault',JSON.stringify(vaultObj));if(native())AndroidVault.syncVault(JSON.stringify(vaultObj),localStorage.getItem('baal-vault-pepper')||'');refreshSecurity();alert('Senha-mestra de recuperação atualizada.')});
+ wire('switchAccount',()=>{authMode='switch';paintAccount();$('accountEmail').focus()});
+ wire('useCodeBtn',()=>{$('codeBox').hidden=!$('codeBox').hidden;if(!$('codeBox').hidden)$('unlockCode').focus()});
+ wire('codeUnlock',()=>{const c=$('unlockCode').value.trim();
+  if(!/^\d{6,8}$/.test(c)){alert('Digite o código de 6 a 8 dígitos.');return}
+  $('accessCode').value=c;unlock(false)});
+ $('unlockCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeUnlock').click()});
+ wire('linkGoogleBtn',()=>{if(native()&&AndroidVault.linkGoogle)AndroidVault.linkGoogle();
+  else if(native())AndroidVault.signInGoogle();else alert('Disponível no app Android.')});
+ wire('verifyDrive',async()=>{await saveLocal();
+  if(native()&&AndroidVault.verifyDriveNow)AndroidVault.verifyDriveNow();
+  else alert('Disponível no app Android com o Drive conectado.')});
+ let settingsOpen=false;
+ function showSettings(open){
+  settingsOpen=open;
+  $('settings').hidden=!open;
+  ['heroCard','recoveryCard','museMiniCard','search','listHead','list','homeRow']
+   .forEach(id=>{const el=$(id);if(el)el.hidden=open});
+  document.querySelector('.topbar').hidden=open;
+  if(open){$('form').hidden=true;setSelecting(false)}
+  $('navHome').classList.toggle('active',!open);
+  $('navSettings').classList.toggle('active',open);
+  window.scrollTo({top:0});
+  refreshDriveStatus()}
+ window.showSettings=showSettings;
+ window.handleBack=function(){
+  if(!$('form').hidden){$('form').hidden=true;return true}
+  if(document.body.classList.contains('selecting')){setSelecting(false);return true}
+  if(settingsOpen){showSettings(false);return true}
+  return false};
+ wire('navHome',()=>showSettings(false));
+ wire('navSettings',()=>showSettings(true));
+ wire('navNew',()=>{showSettings(false);$('newBtn').click()});
+ wire('settingsBtn',()=>showSettings(true));
+ wire('settingsBack',()=>showSettings(false));
+ wire('heroSecurity',()=>{showSettings(true);
+  const bs=$('backupSection');if(bs){bs.open=true;
+   setTimeout(()=>bs.scrollIntoView({behavior:'smooth',block:'start'}),60)}});
+ wire('connectDriveFolder',()=>{if(native()&&AndroidVault.connectDriveFolder)AndroidVault.connectDriveFolder();else alert('Disponível no app Android.')});
+ const applySchedule=()=>{const h=parseInt($('backupInterval').value,10);
+  const hours=isNaN(h)?24:h;
+  const wifi=$('backupWifiOnly').checked,after=$('backupAfterChanges').checked;
+  window.__scheduleDirtyUntil=Date.now()+3000;
+  const msg=$('backupSavedMsg');
+  const describe=(d)=>'✓ Configuração salva: backup '+backupIntervalLabel(hours)
+   +(after?' + após cada mudança':'')+(wifi?' · somente no Wi-Fi':'')
+   +(d&&d.connected?(hours>0?(d.backupJobScheduled?' · agendamento ativo no Android.':' · ⚠ agendamento não registrado no Android.')
+     :' · sem backup periódico.')
+    :' · vale assim que o Drive conectar.');
+  if(native()&&AndroidVault.setBackupSchedule){
+   let d=null;
+   try{d=JSON.parse(AndroidVault.setBackupSchedule(hours,wifi,after)||'null')}catch(e){}
+   if(msg){msg.textContent=describe(d);msg.classList.add('show')}
+  }else if(msg){
+   msg.textContent='Configuração do backup automático só funciona no app Android.';
+   msg.classList.add('show');
+  }
+  setTimeout(refreshDriveStatus,350)};
+ ['backupInterval','backupWifiOnly','backupAfterChanges'].forEach(id=>{
+  const el=$(id);if(el){el.onchange=applySchedule;
+   el.addEventListener('input',()=>{window.__scheduleDirtyUntil=Date.now()+3000})}});
+ $('securityTips').onclick=e=>{const b=e.target.closest('[data-tip]');if(!b)return;const act=b.dataset.tip;
+  if(act==='weak'||act==='reused'){
+   const a=auditItems(items);const seen=new Map();
+   items.forEach(i=>{if(i.password)seen.set(i.password,(seen.get(i.password)||0)+1)});
+   const bad=items.filter(i=>act==='weak'?passwordScore(i.password)<4:seen.get(i.password)>1);
+   $('search').value='';render();
+   alert((act==='weak'?'Senhas fracas':'Senhas reutilizadas')+':\n\n'+bad.map(i=>'• '+i.name+(i.username?' ('+i.username+')':'')).join('\n')+'\n\nAbra editar em cada uma e toque em Gerar para reforçar.');
+   return}
+  const target=$(act);if(target)target.click()};
+ const pwInput=$('f-password');
+ const paintStrength=()=>{const sc=passwordScore(pwInput.value);
+  $('pwStrength').style.width=(pwInput.value?(sc/6*100):0)+'%';
+  $('pwStrength').style.background=sc<3?'var(--ember)':sc<5?'var(--brass)':'var(--green)';
+  $('pwHint').textContent=!pwInput.value?'':sc<3?'Senha fraca: use 12+ caracteres ou toque em Gerar.':sc<5?'Senha razoável: mais caracteres e símbolo reforçam.':'Senha forte.'};
+ pwInput.addEventListener('input',paintStrength);
+ $('gen').addEventListener('click',()=>setTimeout(paintStrength,0));
+ wire('deleteItem',async()=>{const it=items.find(x=>x.id===editing);if(!it)return;
+  if(!confirm('Apagar '+prettySiteName(it)+' do cofre?'))return;
+  items=items.filter(x=>x.id!==editing);await saveLocal();$('form').hidden=true;editing=null;render()});
+ wire('copyFormPw',async()=>{const pw=$('f-password').value;if(!pw)return;
+  await (window.AndroidVault?AndroidVault.copyText(pw):navigator.clipboard.writeText(pw));
+  alert('Senha copiada. Será limpa da área de transferência em 30s.');
+  setTimeout(()=>{if(window.AndroidVault)AndroidVault.copyText('');else navigator.clipboard.writeText('').catch(()=>{})},30000)});
+ wire('showPw',()=>{const show=pwInput.type==='password';pwInput.type=show?'text':'password';$('showPw').textContent=show?'ocultar':'ver'});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDriveStatus()});
+ // Configurações: tudo que era rolagem vira tela própria atrás da engrenagem
+ const sb=$('settingsBody');
+ ['connectionsPanel','securityPanel','importSection','protectionSection','backupSection','shareSection']
+  .forEach(id=>{const el=$(id);if(el)sb.appendChild(el)});
  paintAccount();refreshDriveStatus();
+ // Reentrada: digital direto, sem tela de registro
+ if(authMode==='unlock'&&native()){const d=driveInfo();
+  if(d&&d.biometric&&!autoBioTried){autoBioTried=true;
+   setTimeout(()=>{if(!$('lock').hidden)AndroidVault.biometricUnlock()},450)}}
  ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
- setInterval(()=>{if(!$('app').hidden&&Date.now()-lastActivity>5*60*1000)location.reload()},30000);
+ setInterval(()=>{if(!$('app').hidden){refreshDriveStatus();if(Date.now()-lastActivity>5*60*1000)location.reload()}},30000);
 }
 </script></body></html>
