@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("https://baal-vault.local/");
         DriveBackup.scheduleDaily(this);
+        UpdateChecker.check(this);
         handleGoogleIntent(getIntent());
     }
 

@@ -28,12 +28,24 @@ cp base.apk unsigned.apk
 zip -q unsigned.apk -j dex/classes.dex
 "$BT/zipalign" -f 4 unsigned.apk aligned.apk
 cd ..
-if [ ! -f debug.keystore ]; then
-  keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=baal vault,C=BR" >/dev/null 2>&1
+# Assinatura de release via Secrets do GitHub Actions (nunca no repo):
+# RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+  echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$OUT/release.keystore"
+  "$BT/apksigner" sign --ks "$OUT/release.keystore" \
+    --ks-pass "pass:${RELEASE_KEYSTORE_PASSWORD:?}" \
+    --ks-key-alias "${RELEASE_KEY_ALIAS:?}" \
+    --key-pass "pass:${RELEASE_KEY_PASSWORD:?}" \
+    --out baal-vault.apk "$OUT/aligned.apk"
+  rm -f "$OUT/release.keystore"
+else
+  if [ ! -f debug.keystore ]; then
+    keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+      -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+      -dname "CN=Android Debug,O=baal vault,C=BR" >/dev/null 2>&1
+  fi
+  "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+    --out baal-vault.apk "$OUT/aligned.apk"
 fi
-"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
-  --out baal-vault.apk "$OUT/aligned.apk"
 "$BT/apksigner" verify --print-certs baal-vault.apk | head -3
 ls -lh baal-vault.apk
