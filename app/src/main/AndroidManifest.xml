@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.vsscap.baalvault"
-    android:versionCode="4" android:versionName="1.3">
+    android:versionCode="5" android:versionName="1.4">
     <!-- INTERNET only for Google sign-in (OAuth) and Drive REST backup of the
          already-encrypted vault file. The vault UI itself stays offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Visibility of the baal keyboard only, to verify its signature
+         before handing it a credential through the keyboard bridge. -->
+    <queries>
+        <package android:name="br.vss.baalkeyboard" />
+    </queries>
     <application
         android:label="baal vault"
         android:icon="@drawable/ic_launcher"

@@ -117,3 +117,13 @@ Botão **Importar (Google/Samsung/outros)** aceita:
   porque a integração usada para publicar não tem permissão de workflow —
   se o arquivo não estiver no repo, criar pela interface web do GitHub
   colando o conteúdo da cópia).
+
+## Ponte com o baal keyboard (v1.4)
+O teclado baal (br.vss.baalkeyboard) pode pedir uma credencial para o app
+em que a pessoa está digitando. Antes de mostrar qualquer tela de
+desbloqueio, o vault confere o pacote e o SHA-256 do certificado de
+assinatura de quem chamou; chamador não reconhecido é recusado. Depois do
+desbloqueio (digital/senha-mestra/código/chave), se só uma credencial casar
+com o app alvo ela volta direto e o teclado preenche; se houver várias, a
+pessoa escolhe. A credencial volta só como resultado da activity para o
+teclado oficial, que a digita no campo e não guarda nada em disco.

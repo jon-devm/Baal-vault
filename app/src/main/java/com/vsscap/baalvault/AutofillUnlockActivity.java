@@ -27,7 +27,41 @@ import java.util.concurrent.Executor;
  *  biometrics. Decrypted items live only in memory for this fill. */
 public class AutofillUnlockActivity extends Activity {
     private String domain = "", pkg = "";
+    private boolean keyboardMode = false;
+    private String kind = "password", hint = "";
     private AutofillId usernameId, passwordId;
+
+    // Only the official baal keyboard may receive credentials through the
+    // keyboard bridge: package name AND signing-certificate SHA-256 must
+    // match. The second fingerprint is this app's own certificate, in case
+    // a future keyboard build is signed with the same key as the vault.
+    private static final String KEYBOARD_PACKAGE = "br.vss.baalkeyboard";
+    private static final String[] KEYBOARD_CERT_SHA256 = {
+        "b50bf208fb617d9304cb10a0bd22b5511afc8bc9007776ab613d940f444bcbcb",
+        "78bf695fa90e97bd08ea16d553032f0632c573af390802e0a90280284ad1f2ad"
+    };
+
+    private boolean callerIsBaalKeyboard() {
+        try {
+            String caller = getCallingPackage();
+            if (!KEYBOARD_PACKAGE.equals(caller)) return false;
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(
+                    caller, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+            if (info.signingInfo == null) return false;
+            for (android.content.pm.Signature sig
+                    : info.signingInfo.getApkContentsSigners()) {
+                byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(sig.toByteArray());
+                StringBuilder hex = new StringBuilder();
+                for (byte b : digest) hex.append(String.format("%02x", b));
+                for (String allowed : KEYBOARD_CERT_SHA256)
+                    if (allowed.equals(hex.toString())) return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return false;
+    }
     private LinearLayout root;
 
     @Override protected void onCreate(Bundle b) {
@@ -36,6 +70,19 @@ public class AutofillUnlockActivity extends Activity {
         pkg = getIntent().getStringExtra("pkg");
         usernameId = getIntent().getParcelableExtra("usernameId");
         passwordId = getIntent().getParcelableExtra("passwordId");
+        keyboardMode = getIntent().getBooleanExtra("keyboard", false);
+        kind = getIntent().getStringExtra("kind");
+        hint = getIntent().getStringExtra("hint");
+        if (kind == null) kind = "password";
+        if (hint == null) hint = "";
+        if (keyboardMode && !callerIsBaalKeyboard()) {
+            // Never unlock or reveal anything to an unverified caller.
+            Toast.makeText(this, "baal vault: teclado não reconhecido.",
+                    Toast.LENGTH_LONG).show();
+            setResult(RESULT_CANCELED);
+            finish();
+            return;
+        }
         if (domain == null) domain = "";
         if (pkg == null) pkg = "";
 
@@ -53,7 +100,8 @@ public class AutofillUnlockActivity extends Activity {
         title.setTextSize(22);
         root.addView(title);
         TextView sub = new TextView(this);
-        sub.setText("Desbloquear para preencher " + (domain.isEmpty() ? pkg : domain));
+        sub.setText("Desbloquear para preencher " + (domain.isEmpty() ? pkg : domain)
+                + (keyboardMode ? " (via baal keyboard)" : ""));
         sub.setTextColor(Color.parseColor("#9a9aa5"));
         root.addView(sub);
 
@@ -143,13 +191,26 @@ public class AutofillUnlockActivity extends Activity {
             String rootDomain = d.contains(".") ? d.substring(0, d.lastIndexOf('.')) : d;
             if (hay.contains(d) || hay.contains(rootDomain)) return true;
         }
-        if (!pkg.isEmpty() && hay.contains(pkg.toLowerCase())) return true;
+        if (!pkg.isEmpty()) {
+            String p = pkg.toLowerCase();
+            if (hay.contains(p)) return true;
+            for (String token : p.split("\\.")) {
+                if (token.length() < 4) continue;
+                if (token.equals("android") || token.equals("mobile")
+                        || token.equals("app") || token.equals("apps")) continue;
+                if (hay.contains(token)) return true;
+            }
+        }
+        if (!hint.isEmpty() && hay.contains(hint.toLowerCase())) return true;
         return domain.isEmpty() && pkg.isEmpty();
     }
 
     private void showItems(List<VaultCrypto.Item> items) {
         List<VaultCrypto.Item> matched = new ArrayList<>();
         for (VaultCrypto.Item it : items) if (matches(it)) matched.add(it);
+        // Keyboard bridge with exactly one match fills automatically,
+        // no extra tap after unlocking.
+        if (keyboardMode && matched.size() == 1) { fill(matched.get(0)); return; }
         List<VaultCrypto.Item> show = matched.isEmpty() ? items : matched;
         TextView label = new TextView(this);
         label.setText(matched.isEmpty()
@@ -169,6 +230,17 @@ public class AutofillUnlockActivity extends Activity {
     }
 
     private void fill(VaultCrypto.Item it) {
+        if (keyboardMode) {
+            // Result goes only to the verified baal keyboard activity that
+            // asked; it commits into the field and keeps nothing on disk.
+            Intent result = new Intent();
+            result.putExtra("name", it.name);
+            result.putExtra("username", it.username);
+            result.putExtra("password", it.password);
+            setResult(RESULT_OK, result);
+            finish();
+            return;
+        }
         RemoteViews presentation = new RemoteViews(getPackageName(), R.layout.autofill_item);
         presentation.setTextViewText(R.id.autofill_text, it.name + " — " + it.username);
         Dataset.Builder ds = new Dataset.Builder(presentation);
